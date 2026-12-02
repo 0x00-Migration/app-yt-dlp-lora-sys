@@ -1,2 +1,7 @@
 node_modules/
 .acde/
+.data/
+
+# Downloaded at build time by scripts/fetch-binaries.sh
+public/bin/
+public/licenses/

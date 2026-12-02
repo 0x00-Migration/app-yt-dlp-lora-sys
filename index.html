@@ -3,20 +3,146 @@
   <head>
     <meta charset="utf-8" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>yt-dlp</title>
     <style>
-      :root { color-scheme: light dark }
-      body { margin: 0; padding: 32px; font: 15px/1.5 system-ui, sans-serif; color: #1f1d26; background: #f6f5fa }
-      h1 { margin: 0 0 8px; font-size: 22px }
-      @media (prefers-color-scheme: dark) {
-        body { color: #e8e6f0; background: #1f1d26 }
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f5fa;
+        --card: #ffffff;
+        --text: #1f1d26;
+        --muted: #625d70;
+        --line: #ddd9e6;
+        --accent: #4a3aff;
+        --accent-text: #ffffff;
+        --error: #b3261e;
+        --ok: #1b6b3a;
       }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1f1d26;
+          --card: #292633;
+          --text: #e8e6f0;
+          --muted: #a9a4b8;
+          --line: #3d3948;
+          --accent: #8d84ff;
+          --accent-text: #17151d;
+          --error: #ffb4ab;
+          --ok: #7fd6a1;
+        }
+      }
+      * { box-sizing: border-box }
+      body {
+        margin: 0;
+        padding: 32px 20px 48px;
+        font: 15px/1.5 system-ui, sans-serif;
+        color: var(--text);
+        background: var(--bg);
+      }
+      main { max-width: 760px; margin: 0 auto }
+      header { margin-bottom: 24px }
+      h1 { margin: 0 0 4px; font-size: 24px }
+      h2 { margin: 0 0 12px; font-size: 17px }
+      h3 { margin: 0 0 4px; font-size: 16px; overflow-wrap: anywhere }
+      p { margin: 0 }
+      #health { color: var(--muted); font-size: 13px }
+      #health[data-ok='false'] { color: var(--error) }
+      section {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 16px;
+      }
+      label { display: block; font-weight: 600; margin-bottom: 6px }
+      .row { display: flex; gap: 8px; flex-wrap: wrap }
+      input[type='url'], select {
+        flex: 1 1 260px;
+        min-width: 0;
+        padding: 9px 11px;
+        font: inherit;
+        color: inherit;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+      }
+      button {
+        padding: 9px 14px;
+        font: inherit;
+        font-weight: 600;
+        color: var(--accent-text);
+        background: var(--accent);
+        border: 1px solid transparent;
+        border-radius: 7px;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.5; cursor: default }
+      #cancel { color: var(--text); background: transparent; border-color: var(--line) }
+      #message { margin-top: 12px; color: var(--muted); overflow-wrap: anywhere }
+      #message[data-error='true'] { color: var(--error) }
+      #media { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line) }
+      #meta { color: var(--muted); font-size: 13px; margin-bottom: 12px }
+      #format { width: 100%; margin-bottom: 12px }
+      #progress-box { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line) }
+      progress { width: 100%; height: 10px; margin-bottom: 8px }
+      #progress-text { color: var(--muted); font-size: 13px; margin-bottom: 10px }
+      #history { list-style: none; margin: 0; padding: 0 }
+      #history li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-top: 1px solid var(--line);
+      }
+      #history li:first-child { border-top: 0 }
+      #history li > div { flex: 1; min-width: 0 }
+      .history-title { font-weight: 600; overflow-wrap: anywhere }
+      .history-meta { color: var(--muted); font-size: 13px }
+      #history-empty { color: var(--muted) }
     </style>
   </head>
   <body>
-    <h1>yt-dlp</h1>
-    <p data-i18n="intro"></p>
-    <p id="status"></p>
-    <script type="module" src="./src/main.js"></script>
+    <main>
+      <header>
+        <h1>yt-dlp</h1>
+        <p id="health" role="status">Checking bundled tools…</p>
+      </header>
+
+      <section aria-labelledby="media-heading">
+        <h2 id="media-heading">Media</h2>
+        <form id="inspect-form">
+          <label for="url">Media URL</label>
+          <div class="row">
+            <input id="url" name="url" type="url" required autocomplete="off" placeholder="https://…" />
+            <button id="inspect-button" type="submit">Inspect</button>
+          </div>
+        </form>
+        <p id="message" role="status" aria-live="polite"></p>
+
+        <div id="media" hidden>
+          <h3 id="title"></h3>
+          <p id="meta"></p>
+          <label for="format">Format</label>
+          <select id="format"></select>
+          <div class="row">
+            <button id="download-video" type="button" disabled>Download video</button>
+            <button id="download-audio" type="button" disabled>Download MP3</button>
+          </div>
+        </div>
+
+        <div id="progress-box" hidden>
+          <progress id="progress" max="100" value="0"></progress>
+          <p id="progress-text" role="status" aria-live="polite"></p>
+          <button id="cancel" type="button" disabled>Cancel</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="history-heading">
+        <h2 id="history-heading">Downloads</h2>
+        <p id="history-empty">No downloads yet.</p>
+        <ul id="history"></ul>
+      </section>
+    </main>
+    <script type="module" src="./src/frontend/main.js"></script>
   </body>
 </html>

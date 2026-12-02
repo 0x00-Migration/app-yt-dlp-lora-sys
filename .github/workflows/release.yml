@@ -43,6 +43,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Fetch runtime binaries
+        run: sh scripts/fetch-binaries.sh
+
       - name: Check
         run: acdev check --platform linux
 
