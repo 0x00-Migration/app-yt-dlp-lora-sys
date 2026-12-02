@@ -1,6 +1,6 @@
 # 最小迁移技术验证记录
 
-记录时间：2026-12-02。本文件只记录实际执行过的命令与结果，不包含计划项。
+记录时间：2026-12-02，2026-12-03 更新。本文件只记录实际执行过的命令与结果，不包含计划项。
 
 ## 1. 环境
 
@@ -88,9 +88,13 @@ sha256sum ytdlp-v0.1.0-local-linux-x86_64.zip
 - 手动通过 VNC 在 greeter 界面登录 tester 成功：创建 session 10（tty1），桌面后端日志显示
   `the desktop's backend serves desktop, store, debug, window`，说明镜像本身可以登录并运行桌面；缺陷在 acdev 调用的 root 自动登录路径。
 - `acdev test --vm` 仍会重新执行 root 登录，因此官方桌面 e2e 路径依旧不可用。
+- 2026-12-03 再次执行 `acdev test --vm`：仍在 `acdevd connect` 停止（子进程停在 `vsock_connectible_wait_d`），10 分钟后手动终止。
+- 尝试绕过 root 登录：以 greeter 用户（uid 962）执行 `acdes greeter login tester < 密码文件`，结果 `LOGIN_CODE=124`，没有创建 tester 会话；该路径不能绕过缺陷。
+- 未升级 acdev：官方 CI 固定 0.1.3；1.2.3 的相关修复无法在混淆代码中确认，升级会偏离官方工具链。
 - `acdev test --desktop dopame` 在主机上启动桌面失败：
   `desktop needs the session manager (ACDE_MANAGER_FD)`，随后 acdev 运行时以 134 退出（double free）。
-- 应用商店不扫描手动放入的包目录（“已安装”仍只有系统组件）；本次验收把构建产物放入 `~tester/.local/share/acde/packages/ytdlp`，用 `acdes open --app ytdlp /home/tester` 启动，未经过商店。
+- 应用商店不扫描手动放入的包目录。官方安装文档（`guide/install.md`）说明商店与 `acdev publish` “仍在开发中”，当前分发方式是把构建出的 `.acde` 包目录放入文档列出的位置；因此这是当前设计，不是缺陷。本次验收把构建产物放入 `~tester/.local/share/acde/packages/ytdlp`，用 `acdes open --app ytdlp /home/tester` 启动，未经过商店。
+- 桌面在会话开始时缓存每个包的清单（能力与资源）。直接替换包后页面不会重新扫描；需要结束会话（`loginctl terminate-session`）并重新登录，桌面才会加载新清单（见 5.1）。
 - 没有通过替换 `acdes`、修改系统代理或伪造登录结果绕过缺陷。
 
 ### 4.2 手动会话中的应用验收
@@ -131,7 +135,21 @@ sha256sum ytdlp-v0.1.0-local-linux-x86_64.zip
   - F03 音频：`done`，`sample [sample] [audio].mp3`，56,462 字节，随包 `ffprobe` 返回 `mp3`。
   - 历史 2 条；`POST /api/open` 返回 `{ ok: true, file }`（v0.1.0 的契约）。
 
-注意：上述运行环境是干净的 Ubuntu 主机，不是 Dopame OS 客户机；客户机内的验收状态见第 6 节。
+注意：上述运行环境是干净的 Ubuntu 主机，不是 Dopame OS 客户机。
+
+### 5.1 v0.1.0 发布产物在 Dopame OS 客户机内
+
+2026-12-03 在 `dopameos-20261122T062717Z-x86_64` 客户机内安装 Release 产物 `ytdlp-v0.1.0-linux-x86_64.zip`（SHA-256 `036b30c5…776b`，`sha256sum -c` 通过）。
+
+- 安装：解压后复制到 `~tester/.local/share/acde/packages/ytdlp`，二进制 `chmod 755`，属主改为 `tester`。
+- 启动：替换包后直接启动时，页面停在 “Checking bundled tools…”，`import 'acde:openPath'` 失败，因为桌面仍使用缓存的旧清单。结束会话并重新登录后桌面重新扫描清单，应用恢复，状态行显示 `2026.11.23 · ffmpeg version n8.1.3-…`。
+- F01 PASS：真实 yt-dlp 解析 `http://10.0.2.2:8099/sample.webm`，显示标题 `sample`、`Generic · 1 formats`、格式 `webm · webm`。
+- F02 PASS：点击 “Download video”，界面显示 `Saved …/sample [sample].webm (462.7 KiB)`；客户机磁盘文件 473,839 字节，与源文件一致；历史新增 `Video · 462.7 KiB · 2026/12/3 00:48:48`。
+- F03 PASS：先删除旧 MP3 再点击 “Download MP3”，得到新文件 54,621 字节（`2026/12/3 00:51`），随包 ffprobe 返回 `format_name=mp3`、`duration=6.0`。
+- F04 FAIL：点击历史的 “Open sample”，`acde:openPath` 把文件交给客户机默认应用 “浏览器”；该应用是占位启动器，只显示 “网页在 Firefox 窗口里打开”，没有打开文件，客户机中也没有 Firefox 进程。v0.1.0 的打开能力在客户机内不可用。
+- 对照：换回当前构建（含内置播放器）并重启会话后，点击同一 WebM 记录会打开应用内播放器对话框，显示真实画面，按钮为 “Pause preview”，时间从 `0:02 / 0:06` 前进；F04 在当前构建上 PASS。
+
+结论：v0.1.0 可在客户机内安装并完成 F01–F03，但 F04 不通过；当前构建已修复。客户机验收与后续发布应使用含内置播放器的构建。
 
 ## 6. 验收状态
 
@@ -142,13 +160,14 @@ sha256sum ytdlp-v0.1.0-local-linux-x86_64.zip
 | F01 解析媒体 | PASS | 主机级 e2e + 已安装包 API 调用；真实标题与格式列表来自 yt-dlp |
 | F02 选择格式、下载与实时进度 | PASS | `formats.e2e.ts` 验证 3 个真实格式、非默认 360p 与进度区间；客户机手动验证进度 17.3%→75.2% |
 | F03 音频转 MP3 | PASS | 真实 MP3 文件，ffprobe 确认；客户机内实际播放 |
-| F04 历史中打开文件 | PASS | 客户机手动验收：MP4 与 MP3 均在应用内播放，暂停和拖动有效；`openPath` 因无默认程序不使用 |
+| F04 历史中打开文件 | PASS | 当前构建（含内置播放器）客户机手动验收：MP4 与 MP3 均在应用内播放，暂停和拖动有效；v0.1.0 的 `openPath` 在客户机内失败，见 5.1 |
 | GitHub Actions 自动构建发布 | PASS | run 46870593027，产物已上传 Release |
-| v0.1.0 在干净 Dopame 环境运行 | BLOCKED | 发布产物在干净 Ubuntu 主机安装并运行；v0.1.0 未在客户机内安装，客户机验收使用本地构建 |
+| v0.1.0 在 Dopame 客户机内安装并启动 | PASS | Release 产物解压安装；会话重启后应用启动，状态行显示随包版本 |
+| v0.1.0 客户机内 F01–F03 | PASS | 真实解析；WebM 473,839 字节；MP3 经 ffprobe 确认 |
+| v0.1.0 客户机内 F04 | FAIL | Open 交给“浏览器”占位应用，未打开文件；当前构建的内置播放器 PASS |
 
 ## 7. 未验证事项
 
 - `acdev test --vm` 的桌面端到端测试（停在 `acdevd connect`，受 issue #1 阻塞）。
-- 桌面 `acde:openPath` 的实际打开行为（客户机无默认媒体程序，应用改用内置播放器）。
-- `v0.1.0` 发布产物在 Dopame OS 客户机内的安装、启动和操作。
-- 应用在客户机应用商店中的安装路径（商店不扫描手动放入的包目录）。
+- 后续发布产物在客户机内的 F04：v0.1.0 失败，需用含内置播放器的构建重新验证。
+- 客户机应用商店安装路径：官方文档说明商店仍在开发中，当前分发方式是复制包目录。
