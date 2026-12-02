@@ -86,9 +86,10 @@ async function prepare() {
   return paths
 }
 
-export function run(file, args, timeout = 120_000) {
+export function run(file, args, timeout = 120_000, onSpawn) {
   return new Promise((resolve) => {
     const child = spawn(file, args, { stdio: ['ignore', 'pipe', 'pipe'] })
+    onSpawn?.(child)
     let stdout = ''
     let stderr = ''
     let timedOut = false

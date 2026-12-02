@@ -3,7 +3,7 @@ import { basename, extname, join, sep } from 'node:path'
 import { binaries, run } from './backend/engine/binaries.js'
 import { inspect, startDownload } from './backend/engine/ytdlp.js'
 import { cacheDir, dataDir, downloadsDir } from './backend/paths.js'
-import { playbackKind, preparePlayback } from './backend/playback.js'
+import { killPreviews, playbackKind, preparePlayback } from './backend/playback.js'
 import {
   addHistory,
   createJob,
@@ -334,5 +334,6 @@ export default {
 
 process.on('SIGTERM', () => {
   killAllChildren()
+  killPreviews()
   setTimeout(() => process.exit(0), 500)
 })

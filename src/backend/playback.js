@@ -13,6 +13,13 @@ const DIRECT = {
 }
 
 const pending = new Map()
+const running = new Set()
+
+// The backend must not leave a conversion behind when the app closes.
+export function killPreviews() {
+  for (const child of running) child.kill('SIGKILL')
+  running.clear()
+}
 
 function cacheKey(file) {
   const stat = statSync(file)
@@ -60,7 +67,10 @@ async function transcode(source, target, kind) {
           'webm',
           temp,
         ]
-  const result = await run(bins.ffmpeg, args, 600_000)
+  const result = await run(bins.ffmpeg, args, 600_000, (child) => {
+    running.add(child)
+    child.on('close', () => running.delete(child))
+  })
   if (result.code !== 0) {
     try {
       unlinkSync(temp)
