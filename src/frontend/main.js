@@ -1,5 +1,3 @@
-import { openPath } from 'acde:openPath'
-
 const healthEl = document.querySelector('#health')
 const form = document.querySelector('#inspect-form')
 const urlInput = document.querySelector('#url')
@@ -17,10 +15,22 @@ const progressText = document.querySelector('#progress-text')
 const cancelButton = document.querySelector('#cancel')
 const historyEl = document.querySelector('#history')
 const historyEmpty = document.querySelector('#history-empty')
+const playerDialog = document.querySelector('#player-dialog')
+const playerTitle = document.querySelector('#player-title')
+const playerStatus = document.querySelector('#player-status')
+const playerMedia = document.querySelector('#player-media')
+const playerAudio = document.querySelector('#player-audio')
+const playerToggle = document.querySelector('#player-toggle')
+const playerSeek = document.querySelector('#player-seek')
+const playerTime = document.querySelector('#player-time')
+const playerClose = document.querySelector('#player-close')
 
 let media = null
 let pollTimer = null
 let activeJob = null
+let starting = false
+let currentPlayer = null
+let playerToken = 0
 
 function say(text, isError = false) {
   messageEl.textContent = text
@@ -104,13 +114,21 @@ function renderMedia(info) {
   metaEl.textContent = parts.filter(Boolean).join(' · ')
   renderFormats(info)
   mediaEl.hidden = false
-  downloadVideo.disabled = false
-  downloadAudio.disabled = false
+  setDownloadBusy(false)
 }
 
 function setBusy(busy) {
   inspectButton.disabled = busy
   inspectButton.textContent = busy ? 'Inspecting…' : 'Inspect'
+}
+
+// One download at a time: the buttons stay disabled from the first click
+// until the active job finishes, including the gap before the backend replies.
+function setDownloadBusy(busy) {
+  const locked = busy || Boolean(activeJob) || starting || !media
+  downloadVideo.disabled = locked
+  downloadAudio.disabled = locked
+  formatSelect.disabled = locked
 }
 
 form.addEventListener('submit', async (event) => {
@@ -120,8 +138,7 @@ form.addEventListener('submit', async (event) => {
   say('Inspecting…')
   setBusy(true)
   mediaEl.hidden = true
-  downloadVideo.disabled = true
-  downloadAudio.disabled = true
+  setDownloadBusy(true)
   try {
     const info = await api('/api/info', {
       method: 'POST',
@@ -156,6 +173,7 @@ function renderProgress(job) {
 function finishJob(job) {
   stopPolling()
   activeJob = null
+  setDownloadBusy(false)
   cancelButton.disabled = true
   if (job.status === 'done') {
     say(`Saved ${job.file} (${bytes(job.size)})`)
@@ -179,12 +197,15 @@ async function pollJob() {
   } catch (error) {
     stopPolling()
     activeJob = null
+    setDownloadBusy(false)
     say(error.message, true)
   }
 }
 
 async function startDownload(mode) {
-  if (!media) return
+  if (!media || activeJob || starting) return
+  starting = true
+  setDownloadBusy(true)
   const index = formatSelect.value
   const format = index === '' ? null : media.formats[Number(index)]
   say('Starting download…')
@@ -211,6 +232,9 @@ async function startDownload(mode) {
   } catch (error) {
     progressBox.hidden = true
     say(error.message, true)
+  } finally {
+    starting = false
+    setDownloadBusy(false)
   }
 }
 
@@ -250,19 +274,7 @@ async function loadHistory() {
       open.type = 'button'
       open.textContent = 'Open'
       open.setAttribute('aria-label', `Open ${entry.title}`)
-      open.addEventListener('click', async () => {
-        try {
-          const result = await api('/api/open', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ id: entry.id }),
-          })
-          await openPath(result.file)
-          say(`Opened ${result.file}`)
-        } catch (error) {
-          say(error.message, true)
-        }
-      })
+      open.addEventListener('click', () => openEntry(entry))
       item.append(text, open)
       historyEl.append(item)
     }
@@ -270,6 +282,134 @@ async function loadHistory() {
     say(error.message, true)
   }
 }
+
+function clock(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00'
+  const total = Math.floor(seconds)
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = total % 60
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`
+}
+
+function setPlayerStatus(text, isError = false) {
+  playerStatus.textContent = text
+  playerStatus.hidden = text === ''
+  playerStatus.dataset.error = isError ? 'true' : 'false'
+}
+
+function setPlayerControls(enabled) {
+  playerToggle.disabled = !enabled
+  playerSeek.disabled = !enabled
+}
+
+function setToggleLabel(label) {
+  playerToggle.textContent = label
+  playerToggle.setAttribute('aria-label', `${label} preview`)
+}
+
+function renderPlayerTime() {
+  const element = currentPlayer
+  if (!element) return
+  const total = element.duration
+  playerTime.textContent = `${clock(element.currentTime)} / ${clock(total)}`
+  if (Number.isFinite(total) && total > 0) {
+    playerSeek.value = String(Math.round((element.currentTime / total) * 1000))
+  }
+}
+
+function resetPlayer() {
+  currentPlayer = null
+  for (const element of [playerMedia, playerAudio]) {
+    element.pause()
+    element.removeAttribute('src')
+    element.load()
+  }
+  playerMedia.hidden = true
+  setPlayerStatus('')
+  setPlayerControls(false)
+  setToggleLabel('Play')
+  playerSeek.value = '0'
+  playerTime.textContent = '0:00 / 0:00'
+}
+
+async function openEntry(entry) {
+  const token = ++playerToken
+  resetPlayer()
+  playerTitle.textContent = entry.title
+  setPlayerStatus('Preparing preview…')
+  if (!playerDialog.open) playerDialog.showModal()
+
+  try {
+    const result = await api('/api/open', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: entry.id }),
+    })
+    if (token !== playerToken) return
+    startPlayer(result)
+  } catch (error) {
+    if (token !== playerToken) return
+    setPlayerStatus(error.message, true)
+  }
+}
+
+function startPlayer(result) {
+  const audioOnly = result.kind === 'audio'
+  const element = audioOnly ? playerAudio : playerMedia
+  currentPlayer = element
+  playerMedia.hidden = audioOnly
+  element.src = result.url
+  element.play().catch(() => {})
+  say(`Opened ${playerTitle.textContent}`)
+}
+
+for (const element of [playerMedia, playerAudio]) {
+  element.addEventListener('loadedmetadata', () => {
+    if (element !== currentPlayer) return
+    setPlayerStatus('')
+    setPlayerControls(true)
+    renderPlayerTime()
+  })
+  element.addEventListener('timeupdate', () => {
+    if (element === currentPlayer) renderPlayerTime()
+  })
+  element.addEventListener('play', () => {
+    if (element === currentPlayer) setToggleLabel('Pause')
+  })
+  element.addEventListener('pause', () => {
+    if (element === currentPlayer) setToggleLabel('Play')
+  })
+  element.addEventListener('ended', () => {
+    if (element !== currentPlayer) return
+    setToggleLabel('Play')
+    renderPlayerTime()
+  })
+  element.addEventListener('error', () => {
+    if (element !== currentPlayer) return
+    setPlayerStatus('This file cannot be played in the app.', true)
+    setPlayerControls(false)
+  })
+}
+
+playerToggle.addEventListener('click', () => {
+  if (!currentPlayer) return
+  if (currentPlayer.paused) currentPlayer.play().catch(() => {})
+  else currentPlayer.pause()
+})
+
+playerSeek.addEventListener('input', () => {
+  const element = currentPlayer
+  if (!element || !Number.isFinite(element.duration) || element.duration <= 0) return
+  element.currentTime = (Number(playerSeek.value) / 1000) * element.duration
+  renderPlayerTime()
+})
+
+playerClose.addEventListener('click', () => playerDialog.close())
+playerDialog.addEventListener('close', () => {
+  playerToken += 1
+  resetPlayer()
+})
 
 loadHealth()
 loadHistory()

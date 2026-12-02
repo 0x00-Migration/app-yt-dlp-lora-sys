@@ -1,8 +1,9 @@
 import { readdirSync, realpathSync, statSync } from 'node:fs'
-import { join, sep } from 'node:path'
+import { basename, extname, join, sep } from 'node:path'
 import { binaries, run } from './backend/engine/binaries.js'
 import { inspect, startDownload } from './backend/engine/ytdlp.js'
 import { cacheDir, dataDir, downloadsDir } from './backend/paths.js'
+import { playbackKind, preparePlayback } from './backend/playback.js'
 import {
   addHistory,
   createJob,
@@ -180,19 +181,112 @@ function cancel(id) {
   return json({ job: publicJob(job) })
 }
 
+function historyFile(entry) {
+  const file = realpathSync(entry.file)
+  if (!file.startsWith(realpathSync(downloadsDir()) + sep)) {
+    throw new Error('file is outside the download folder')
+  }
+  statSync(file)
+  return file
+}
+
 async function open(request) {
   const input = await body(request)
   const entry = readHistory().find((item) => item.id === input?.id)
   if (!entry) return fail('history entry not found', 404)
 
+  let file
   try {
-    const file = realpathSync(entry.file)
-    if (!file.startsWith(realpathSync(downloadsDir()) + sep)) return fail('file is outside the download folder')
-    statSync(file)
-    return json({ ok: true, file })
+    file = historyFile(entry)
   } catch (error) {
     return fail(`file is not available: ${error.message}`, 404)
   }
+
+  const kind = playbackKind(entry)
+  try {
+    const prepared = await preparePlayback(file, kind)
+    return json({
+      ok: true,
+      kind,
+      url: `/api/play/${encodeURIComponent(entry.id)}`,
+      name: basename(prepared.file),
+      preview: prepared.preview,
+      file,
+    })
+  } catch (error) {
+    return fail(error.message, 500)
+  }
+}
+
+async function play(request, id) {
+  const entry = readHistory().find((item) => item.id === id)
+  if (!entry) return fail('history entry not found', 404)
+
+  let file
+  try {
+    file = historyFile(entry)
+  } catch (error) {
+    return fail(`file is not available: ${error.message}`, 404)
+  }
+
+  try {
+    const prepared = await preparePlayback(file, playbackKind(entry))
+    return streamFile(request, prepared.file)
+  } catch (error) {
+    return fail(error.message, 500)
+  }
+}
+
+// The player serves the downloaded file or the prepared preview, so these two
+// types cover every response.
+const MEDIA_TYPES = {
+  '.mp3': 'audio/mpeg',
+  '.webm': 'video/webm',
+}
+
+function streamFile(request, file) {
+  let stat
+  try {
+    stat = statSync(file)
+  } catch (error) {
+    return fail(`file is not available: ${error.message}`, 404)
+  }
+  if (!stat.isFile()) return fail('file is not available', 404)
+
+  const size = stat.size
+  const range = request.headers.get('range')
+  let start = 0
+  let end = size - 1
+  let status = 200
+  if (range) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range)
+    if (!match || (match[1] === '' && match[2] === '')) {
+      return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } })
+    }
+    if (match[1] === '') {
+      start = Math.max(0, size - Number(match[2]))
+    } else {
+      start = Number(match[1])
+      if (match[2]) end = Number(match[2])
+    }
+    if (start > end || start >= size) {
+      return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } })
+    }
+    end = Math.min(end, size - 1)
+    status = 206
+  }
+
+  const headers = {
+    'content-type': MEDIA_TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream',
+    'content-length': String(end - start + 1),
+    'accept-ranges': 'bytes',
+  }
+  if (status === 206) headers['content-range'] = `bytes ${start}-${end}/${size}`
+  if (request.method === 'HEAD') return new Response(null, { status, headers })
+  // A Node stream makes Bun send chunked encoding and drop content-length,
+  // which leaves media players without a known duration. Bun.file keeps the
+  // length and streams lazily.
+  return new Response(Bun.file(file).slice(start, end + 1), { status, headers })
 }
 
 async function route(request) {
@@ -215,6 +309,11 @@ async function route(request) {
 
   if (request.method === 'POST' && path === '/api/download') return download(request)
   if (request.method === 'POST' && path === '/api/open') return open(request)
+
+  const playMatch = path.match(/^\/api\/play\/([^/]+)$/)
+  if (playMatch && (request.method === 'GET' || request.method === 'HEAD')) {
+    return play(request, decodeURIComponent(playMatch[1]))
+  }
 
   const match = path.match(/^\/api\/jobs\/([^/]+)$/)
   if (match && request.method === 'GET') {

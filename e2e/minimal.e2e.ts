@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { afterAll, expect, test } from 'acdev/test'
 import { root, serveSample } from './media'
 
-const { server, port } = serveSample()
+const { port, close } = await serveSample()
 const mediaUrl = `http://127.0.0.1:${port}/sample.mp4`
 const ffprobe = join(root, 'public', 'bin', 'ffprobe')
 
@@ -53,4 +53,4 @@ test('inspect, download video, download MP3, keep both files', async ({ app }) =
   expect(probe.stdout.toString().trim()).toContain('mp3')
 })
 
-afterAll(() => server.stop(true))
+afterAll(() => close())

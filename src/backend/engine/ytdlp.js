@@ -28,7 +28,10 @@ function needsAudio(format) {
 }
 
 function describe(format) {
-  const parts = [format.format_id, format.ext]
+  // A single-file source often uses the container name as its format id
+  // ("webm"), so repeat the extension only when it adds information.
+  const parts = [format.format_id]
+  if (format.ext && format.ext !== format.format_id) parts.push(format.ext)
   if (format.height) parts.push(`${format.height}p`)
   if (format.fps) parts.push(`${format.fps}fps`)
   if (format.vcodec && format.vcodec !== 'none') parts.push(format.vcodec.split('.')[0])
@@ -114,9 +117,12 @@ export function startDownload({ url, formatId, mode, mergeAudio }, handlers) {
       '-o',
       // The MP3 run downloads the same source as the video run; keep its
       // intermediate file under a different name so it cannot delete the video.
+      // The format id keeps each rendition in its own file: yt-dlp skips a
+      // download when the output name exists, which would return the previous
+      // format's file for a new selection.
       mode === 'audio'
         ? '%(title).120B [%(id)s] [audio].%(ext)s'
-        : '%(title).120B [%(id)s].%(ext)s',
+        : '%(title).120B [%(id)s] [%(format_id)s].%(ext)s',
     ]
 
     if (mode === 'audio') {
@@ -129,7 +135,9 @@ export function startDownload({ url, formatId, mode, mergeAudio }, handlers) {
     args.push('--', url)
 
     const child = spawn(bins.ytdlp, args, {
-      env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
+      // yt-dlp buffers stdout when it writes to a pipe. Unbuffered output is
+      // what lets each progress line reach the job state while it runs.
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
     })
 

@@ -1,11 +1,23 @@
 import { afterAll, expect, test } from 'acdev/test'
 import { serveSample } from './media'
 
-// The guest reaches the host through QEMU's user-network gateway.
-const { server, port } = serveSample('0.0.0.0')
-const mediaUrl = process.env.YTDLP_TEST_MEDIA_URL ?? `http://10.0.2.2:${port}/sample.mp4`
+// Status: UNVERIFIED. This file has not run in the dopame desktop: the host
+// run fails without a session manager (ACDE_MANAGER_FD), and the guest session
+// cannot be started by `acdev vm login` (see issue #1). `acdev test` skips it
+// because a headless app session has no desktop; set YTDLP_DESKTOP_E2E=1 and
+// run it in a real desktop session, then replace this note with the result.
+//
+// Network modes:
+// - host desktop: the sample server is reached at 127.0.0.1.
+// - guest desktop: the guest reaches the host through QEMU's user-network
+//   gateway at 10.0.2.2, so set YTDLP_TEST_GUEST=1.
+// YTDLP_TEST_MEDIA_URL overrides the URL for a different media source.
+const { port, close } = await serveSample('0.0.0.0')
+const host = process.env.YTDLP_TEST_GUEST ? '10.0.2.2' : '127.0.0.1'
+const mediaUrl = process.env.YTDLP_TEST_MEDIA_URL ?? `http://${host}:${port}/sample.mp4`
+const desktopTest = process.env.YTDLP_DESKTOP_E2E === '1' ? test : test.skip
 
-test('desktop: inspect, download video, download MP3, open from history', async ({ app }) => {
+desktopTest('desktop: inspect, download video, download MP3, open from history', async ({ app }) => {
   const page = app!
   await page.getByLabel('Media URL').fill(mediaUrl)
 
@@ -34,7 +46,16 @@ test('desktop: inspect, download video, download MP3, open from history', async 
   expect(history.entries.some((entry) => entry.file.endsWith('.mp4'))).toBe(true)
 
   await page.getByRole('button', { name: /^Open / }).first().click()
-  await expect(page.locator('#message')).toHaveText(/^Opened /, { timeout: 30_000 })
+  await expect(page.locator('#player-dialog')).toBeVisible({ timeout: 30_000 })
+  await expect
+    .poll(
+      () =>
+        page
+          .locator('#player-media')
+          .evaluate((element) => (element as HTMLVideoElement).duration),
+      { timeout: 30_000 },
+    )
+    .toBeGreaterThan(1)
 })
 
-afterAll(() => server.stop(true))
+afterAll(() => close())

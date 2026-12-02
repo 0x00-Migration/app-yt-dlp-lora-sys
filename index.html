@@ -99,6 +99,29 @@
       .history-title { font-weight: 600; overflow-wrap: anywhere }
       .history-meta { color: var(--muted); font-size: 13px }
       #history-empty { color: var(--muted) }
+      #player-dialog {
+        width: min(760px, calc(100vw - 32px));
+        padding: 16px;
+        color: var(--text);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      #player-dialog::backdrop { background: rgb(0 0 0 / 55%) }
+      .player-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px }
+      .player-head h2 { margin: 0; font-size: 17px; overflow-wrap: anywhere }
+      #player-status { color: var(--muted); font-size: 13px; margin-bottom: 10px; overflow-wrap: anywhere }
+      #player-status[data-error='true'] { color: var(--error) }
+      #player-media { width: 100%; max-height: 60vh; background: #000; border-radius: 8px }
+      /* The runtime paints no native media controls and gives an audio element
+         no box, so the dialog uses its own controls and keeps the audio
+         element as an unpainted sink. */
+      #player-audio { display: none }
+      .player-controls { display: flex; align-items: center; gap: 12px; margin-top: 12px }
+      #player-toggle { min-width: 76px; color: var(--text); background: transparent; border-color: var(--line) }
+      #player-seek { flex: 1; min-width: 0; accent-color: var(--accent) }
+      #player-time { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap }
+      #player-dialog [hidden] { display: none }
     </style>
   </head>
   <body>
@@ -143,6 +166,22 @@
         <ul id="history"></ul>
       </section>
     </main>
+
+    <dialog id="player-dialog" aria-labelledby="player-title">
+      <div class="player-head">
+        <h2 id="player-title">Preview</h2>
+        <button id="player-close" type="button">Close</button>
+      </div>
+      <p id="player-status" role="status" aria-live="polite" hidden></p>
+      <video id="player-media" playsinline preload="metadata" hidden></video>
+      <audio id="player-audio" preload="metadata"></audio>
+      <div class="player-controls">
+        <button id="player-toggle" type="button" aria-label="Play preview" disabled>Play</button>
+        <input id="player-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek preview" disabled />
+        <span id="player-time">0:00 / 0:00</span>
+      </div>
+    </dialog>
+
     <script type="module" src="./src/frontend/main.js"></script>
   </body>
 </html>
