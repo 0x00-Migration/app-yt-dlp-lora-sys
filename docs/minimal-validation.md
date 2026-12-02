@@ -110,7 +110,7 @@ sha256sum ytdlp-v0.1.0-local-linux-x86_64.zip
 
 - 同一客户机中，`<video>` 加载 MP4 返回 `MEDIA_ERR_SRC_NOT_SUPPORTED`（`error.code = 4`），H.264/AAC 与 mpeg4 都失败；WebM（VP8/Opus）与 MP3 可以播放。
 - 客户机没有为 `video/mp4` 或 `audio/mpeg` 注册默认程序（`gio mime` 返回“未设置默认应用程序”），因此 `openFiles` / `acde:openPath` 无法把文件交给系统播放器。
-- 应用因此使用随包 FFmpeg 把引擎不能解码的文件真实转换为 WebM（VP8/Opus）或 MP3，转换结果按源文件路径、大小和修改时间缓存到应用数据目录的 `cache/previews`；原下载文件不变。转换后由 `/api/play/<id>` 支持 Range 流式播放。
+- 应用因此使用随包 FFmpeg 把引擎不能解码的文件真实转换为 WebM（VP8/Opus）或 MP3，转换结果按源文件路径、大小和修改时间缓存到应用数据目录的 `cache/previews`；原下载文件不变。转换后由 `/api/play/<id>` 支持 Range 流式播放。后端收到 SIGTERM 时终止进行中的转换，不留下子进程。
 - 客户机引擎不绘制原生媒体控件，播放器对话框使用自己的播放/暂停、进度条和时间显示。
 
 ## 5. GitHub Actions 发布
