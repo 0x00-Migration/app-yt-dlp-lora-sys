@@ -13,7 +13,7 @@
 | 应用包 | `app-yt-dlp-lora-sys`，应用 ID `ytdlp` |
 | 随包 yt-dlp | `2026.11.23`，PyInstaller `yt-dlp_linux`，SHA-256 `249ddb058234276bc449b9cd9492aad9f133bda5923c61a9e39983ae114ef17d` |
 | 随包 FFmpeg | BtbN `ffmpeg-n8.1.3-1018-g945159fc5b-linux64-lgpl-8.1`，SHA-256 `254dbd9798cfd2248168239121a3385f06c6d41919051ebe11a5317c2ac2af5e` |
-| 测试媒体 | 随包 FFmpeg 生成的 6 秒 `testsrc` + 440 Hz 正弦波 MP4（335,660 字节），由本地 HTTP 服务提供 |
+| 测试媒体 | 随包 FFmpeg 生成的 `testsrc` + 440 Hz 正弦波素材：6 秒 MP4、WebM（VP8/Opus）、20 秒长样本，以及 360p/480p/720p 的 HLS，由本地 HTTP 服务提供 |
 
 ## 2. 构建与主机级端到端测试
 
@@ -22,7 +22,7 @@
 ```sh
 acdev check --platform linux
 acdev build
-acdev test e2e/minimal.e2e.ts --timeout 180000
+acdev test --timeout 180000
 ```
 
 结果：
@@ -32,11 +32,11 @@ acdev test e2e/minimal.e2e.ts --timeout 180000
   - `yt-dlp` 41,184,064 字节
   - `ffmpeg` 142,358,800 字节
   - `ffprobe` 142,133,456 字节
-- `acdev test e2e/minimal.e2e.ts`：`1 pass`，9 个断言通过。
-  - 健康检查返回随包 yt-dlp 版本 `2026.11.23`，FFmpeg/FFprobe 版本可执行。
-  - F01：真实调用 yt-dlp 解析生成的 MP4，页面显示标题 `sample` 与格式列表。
-  - F02：真实下载视频，`#message` 显示 `Saved ... .mp4`，下载目录出现大于 1000 字节的 MP4。
-  - F03：真实转出 MP3，下载目录出现大于 1000 字节的 MP3；随包 `ffprobe` 返回 `mp3`。
+- `acdev test`：`7 passed, 0 failed, 1 skipped`。
+  - `minimal.e2e.ts`：1 pass，9 个断言。健康检查返回随包 yt-dlp 版本 `2026.11.23`；F01 解析生成 MP4 并显示标题与格式列表；F02 下载视频；F03 转出 MP3，随包 `ffprobe` 返回 `mp3`。
+  - `formats.e2e.ts`：3 pass，51 个断言。F01 列出 3 个真实 HLS 分辨率；F02 选择非默认 360p 并下载，`ffprobe` 返回 `640,360`；进度采样覆盖 0 到 100 之间；下载进行中再次点击开始只产生 1 条历史记录。
+  - `player.e2e.ts`：3 pass，21 个断言。WebM 直接播放；MP4 经转换后播放；MP3 播放；自定义控件可暂停和继续。
+  - `desktop.e2e.ts`：跳过（`YTDLP_DESKTOP_E2E` 未设置，headless 会话没有桌面）。
 
 ## 3. 发布包形态验证（本地构建，不是 GitHub Actions 产物）
 
@@ -64,17 +64,17 @@ sha256sum ytdlp-v0.1.0-local-linux-x86_64.zip
 | F02 下载视频 | `POST /api/download`（`mode: video`） | 任务 `done`，文件 `downloads/sample [sample].mp4`，335,660 字节 |
 | F03 下载 MP3 | `POST /api/download`（`mode: audio`） | 任务 `done`，文件 `downloads/sample [sample] [audio].mp3`，56,462 字节；随包 `ffprobe` 返回 `mp3` |
 | 历史 | `GET /api/history` | 2 条记录，文件路径与大小真实 |
-| 打开文件后端 | `POST /api/open` | `{ "ok": true, "file": ".../sample [sample].mp4" }` |
+| 打开文件后端 | `POST /api/open` | `{ "ok": true, "kind": "video", "url": "/api/play/<id>", "preview": false, "file": ".../sample [sample].mp4" }` |
 
 结论：解压后的发布包形态可以安装并独立运行，F01–F03 使用真实执行结果。
 
 注意：该压缩包是本地构建，不能冒充 GitHub Actions 的 `v0.1.0` 发布产物；后者见第 5 节。
 
-## 4. Dopame OS 虚拟机与 F04
+## 4. Dopame OS 客户机与 F04
 
-目标：在真实 Dopame OS 桌面中验证 F04（历史里打开已下载文件，前端 `acde:openPath`）。
+### 4.1 自动登录仍阻塞官方桌面测试
 
-实际结果：**BLOCKED**（客户机平台缺陷，非应用缺陷）。
+- `acdev test e2e/desktop.e2e.ts --vm` 在 2026-12-02 再次执行，10 分钟无输出，进程停在 `acdevd connect`；手动终止。该路径仍 **BLOCKED**。
 
 已完成的排查：
 
@@ -90,10 +90,28 @@ sha256sum ytdlp-v0.1.0-local-linux-x86_64.zip
 - `acdev test --vm` 仍会重新执行 root 登录，因此官方桌面 e2e 路径依旧不可用。
 - `acdev test --desktop dopame` 在主机上启动桌面失败：
   `desktop needs the session manager (ACDE_MANAGER_FD)`，随后 acdev 运行时以 134 退出（double free）。
-- 尝试把构建产物放入客户机 `~/.local/share/acde/packages` 后，应用商店不扫描该目录（“已安装”仍只有系统组件），无法通过官方界面安装并启动应用。
-- 没有通过替换 `acdes` 或伪造登录结果绕过该缺陷；这类做法会产生虚假验收结果。
+- 应用商店不扫描手动放入的包目录（“已安装”仍只有系统组件）；本次验收把构建产物放入 `~tester/.local/share/acde/packages/ytdlp`，用 `acdes open --app ytdlp /home/tester` 启动，未经过商店。
+- 没有通过替换 `acdes`、修改系统代理或伪造登录结果绕过缺陷。
 
-因此 F04 的桌面 `openPath` 行为**未验证**。`/api/open` 的后端契约已验证，但不能替代桌面打开文件的验收。
+### 4.2 手动会话中的应用验收
+
+目标用户未设置 `XDG_DATA_HOME`、`XDG_DATA_DIRS`，安装目录按默认值落在 `~tester/.local/share/acde/packages/ytdlp`；`acdes open --app ytdlp` 能在 tester 桌面会话中按应用 ID 找到并启动该包。
+
+在 VNC 登录的真实 tester 桌面中，应用窗口可操作，四项核心功能全部执行：
+
+| 功能 | 实际结果 |
+|---|---|
+| F01 | 输入 HLS 地址后列出 3 个真实分辨率；标题来自 yt-dlp |
+| F02 | 选择非默认 360p，下载得到 `master [master] [800].mp4`，`ffprobe` 为 `640,360`；界面进度从 17.3% 到 75.2% 连续变化 |
+| F03 | 下载 MP3，历史中打开后时长 20 秒，音频实际播放 |
+| F04 | 打开 MP4（H.264 与 mpeg4）后视频实际播放，640×360，时间前进；打开 MP3 后音频实际播放；暂停与拖动进度条有效 |
+
+### 4.3 客户机 Web 引擎的编解码限制
+
+- 同一客户机中，`<video>` 加载 MP4 返回 `MEDIA_ERR_SRC_NOT_SUPPORTED`（`error.code = 4`），H.264/AAC 与 mpeg4 都失败；WebM（VP8/Opus）与 MP3 可以播放。
+- 客户机没有为 `video/mp4` 或 `audio/mpeg` 注册默认程序（`gio mime` 返回“未设置默认应用程序”），因此 `openFiles` / `acde:openPath` 无法把文件交给系统播放器。
+- 应用因此使用随包 FFmpeg 把引擎不能解码的文件真实转换为 WebM（VP8/Opus）或 MP3，转换结果按源文件路径、大小和修改时间缓存到应用数据目录的 `cache/previews`；原下载文件不变。转换后由 `/api/play/<id>` 支持 Range 流式播放。
+- 客户机引擎不绘制原生媒体控件，播放器对话框使用自己的播放/暂停、进度条和时间显示。
 
 ## 5. GitHub Actions 发布
 
@@ -122,16 +140,15 @@ sha256sum ytdlp-v0.1.0-local-linux-x86_64.zip
 | 完整打包 | PASS | `acdev build` 产物含 311 MB 随包运行依赖 |
 | 独立运行（干净 Ubuntu） | PASS | 解压包 `acdev dev --headless` 启动，真实调用 |
 | F01 解析媒体 | PASS | 主机级 e2e + 已安装包 API 调用；真实标题与格式列表来自 yt-dlp |
-| F02 选择格式、下载与实时进度 | UNVERIFIED | 真实任务 `done`、文件存在且大小正确；尚未验证非默认格式选择与进度数值变化，见第 7 节 |
-| F03 音频转 MP3 | PASS | 真实 MP3 文件，ffprobe 确认 |
-| F04 历史中打开文件 | BLOCKED | 客户机自动登录缺陷，桌面 openPath 未执行 |
+| F02 选择格式、下载与实时进度 | PASS | `formats.e2e.ts` 验证 3 个真实格式、非默认 360p 与进度区间；客户机手动验证进度 17.3%→75.2% |
+| F03 音频转 MP3 | PASS | 真实 MP3 文件，ffprobe 确认；客户机内实际播放 |
+| F04 历史中打开文件 | PASS | 客户机手动验收：MP4 与 MP3 均在应用内播放，暂停和拖动有效；`openPath` 因无默认程序不使用 |
 | GitHub Actions 自动构建发布 | PASS | run 46870593027，产物已上传 Release |
-| v0.1.0 在干净 Dopame 环境运行 | BLOCKED | 发布产物在干净 Ubuntu 主机安装并运行；Dopame OS 客户机内因自动登录缺陷无法通过官方工具启动应用 |
+| v0.1.0 在干净 Dopame 环境运行 | BLOCKED | 发布产物在干净 Ubuntu 主机安装并运行；v0.1.0 未在客户机内安装，客户机验收使用本地构建 |
 
 ## 7. 未验证事项
 
-- F02 的非默认格式选择与下载进度数值变化：现有测试只断言下载完成和文件存在，不构成 F02 完整验收。
-- 桌面 `acde:openPath` 的实际打开行为。
-- `acdev test --vm` 在 Dopame OS 客户机内的完整桌面端到端测试。
-- `v0.1.0` 在 Dopame OS 客户机内通过官方工具安装、启动和操作（受客户机自动登录缺陷阻塞）。
+- `acdev test --vm` 的桌面端到端测试（停在 `acdevd connect`，受 issue #1 阻塞）。
+- 桌面 `acde:openPath` 的实际打开行为（客户机无默认媒体程序，应用改用内置播放器）。
+- `v0.1.0` 发布产物在 Dopame OS 客户机内的安装、启动和操作。
 - 应用在客户机应用商店中的安装路径（商店不扫描手动放入的包目录）。
