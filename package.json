@@ -1,5 +1,5 @@
 {
-  "name": "my-app",
+  "name": "app-yt-dlp-lora-sys",
   "private": true,
   "type": "module",
   "scripts": {
