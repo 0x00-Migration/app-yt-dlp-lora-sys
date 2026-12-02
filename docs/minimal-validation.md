@@ -129,7 +129,7 @@ sha256sum ytdlp-v0.1.0-local-linux-x86_64.zip
   - F01 解析：标题 `sample`，格式列表返回。
   - F02 视频：`done`，`sample [sample].mp4`，335,660 字节。
   - F03 音频：`done`，`sample [sample] [audio].mp3`，56,462 字节，随包 `ffprobe` 返回 `mp3`。
-  - 历史 2 条；`POST /api/open` 返回 `{ ok: true }`。
+  - 历史 2 条；`POST /api/open` 返回 `{ ok: true, file }`（v0.1.0 的契约）。
 
 注意：上述运行环境是干净的 Ubuntu 主机，不是 Dopame OS 客户机；客户机内的验收状态见第 6 节。
 
