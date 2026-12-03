@@ -13,6 +13,8 @@
 - CI：`integration.yml` 在 Linux Runner 执行 `acdev test`；`desktop-e2e.yml` 在 Dopame VM self-hosted runner 执行真实桌面 E2E。
 - 总管 Actions：`inspect_media`、`download_media`、`download_audio`、`open_download` 四个操作，与界面共用同一后端 API，校验输入，报告进度并支持取消。
 - Actions 自动化测试：`e2e/actions.e2e.ts` 覆盖真实解析、参数拒绝、MP3 下载与打开、进度与取消。
+- 总管语义操作自动化：`e2e/semantics.e2e.ts` 仅用角色、名称和状态覆盖 F01–F04。
+- 交付文档：根目录 `LICENSE`、`THIRD_PARTY_NOTICES.md` 与 `README.md` 基础结构。
 
 ### Changed
 
