@@ -214,8 +214,8 @@ ACDEV_VM_TRANSPORT=tcp bun e2e/vm/desktop-vm.mjs --tag v0.1.0 --runs 1
 
 | 工作流 | 层 | 触发 | 状态 |
 |---|---|---|---|
-| `check.yml` | 官方检查与构建 | 每次 push/PR | 固定 acdev 1.2.3；本地同版本通过，等待下次 Actions 运行确认 |
-| `integration.yml` | 主机级集成测试（`acdev test`） | 每次 push/PR | 固定 acdev 1.2.3；本地同版本 12/12 通过，等待下次 Actions 运行确认 |
+| `check.yml` | 官方检查与构建 | 每次 push/PR | PASS：run 47129819181（`90c1b03`），acdev 1.2.3，`acdev check --platform linux` 与 `acdev build` 通过 |
+| `integration.yml` | 主机级集成测试（`acdev test`） | 每次 push/PR | PASS：run 47129819221（`90c1b03`），17 tests / 6 files，17 passed，0 failed；运行时依赖见 5.2 |
 | `desktop-e2e.yml` | 真实 Dopame 桌面 | 打标签的同仓库 PR、Release 工作流成功后、手动 | 已加入；需先配置 self-hosted runner，尚未在 Actions 执行 |
 
 `desktop-e2e.yml` 的安全边界：fork PR 不进入 runner；同仓库 PR 只有维护者添加 `desktop-e2e` 标签后才执行，标签即审查门。作业只读仓库内容，PR 场景构建当前 checkout 并以 `--package .acde` 测试；Release 工作流成功后用该 tag 的发布产物测试，不用 `release: published`（用 `GITHUB_TOKEN` 创建的 Release 不会触发该事件）。结束上传 `evidence/` 并停止媒体服务。
@@ -236,19 +236,18 @@ ACDEV_VM_TRANSPORT=tcp bun e2e/vm/desktop-vm.mjs --tag v0.1.0 --runs 1
 | v0.1.0 客户机内 F04 | FAIL | Open 交给“浏览器”占位应用，未打开文件；当前构建的内置播放器 PASS |
 | 桌面 E2E 自动化（当前构建） | PASS | 连续 3 次，21/21 项通过；真实文件、ffprobe 与播放时间 |
 | v0.1.0 发布产物桌面 E2E | FAIL | 4/7 通过；三条 F04 因 v0.1.0 无内置播放器稳定失败 |
-| 四项核心功能正式验收记录 | PASS | `docs/core-acceptance.md`：主机 12/12 连续 3 轮，客户机连续 3 次 21/21 |
+| 四项核心功能正式验收记录 | PASS | `docs/core-acceptance.md`：主机 17/17 连续 2 轮，客户机连续 3 次 21/21 |
 | 总管操作（语义化界面） | PASS | `acdev inspect` 语义树 + `acdev act` 完成解析与 MP3 下载，见 `docs/evidence/actions-2026-12-03.md` |
 | 总管调用（Actions） | PASS | 4 个 Action 真实调用；`bad_args`、进度与取消；5 项测试连续 3 轮通过 |
 | 客户机内 Actions 调用 | BLOCKED | 客户机运行时（acdevd 0.5.0）返回 `no op action in a single-app session` |
 | v0.1.1 发布 | 取消 | 按新发布策略不立即发版 |
-| CI 主机级集成测试 | UNVERIFIED | 工作流已改为 acdev 1.2.3；本地同版本通过，等待下次 Actions 运行 |
+| CI 主机级集成测试 | PASS | run 47129819221：17 passed，0 failed（acdev 1.2.3） |
 | CI 桌面 E2E | BLOCKED | `desktop-e2e.yml` 已加入；self-hosted runner 未注册，仓库权限为 WRITE，需管理员 |
 
 ## 8. 未验证事项
 
 - `acdev test --vm` 的桌面端到端测试（停在 `acdevd connect`，受 issue #1 阻塞）。
 - 含内置播放器的发布产物在客户机内的完整回归：未发布新版本；当前构建已通过同一适配层的 3 次运行。
-- `integration.yml` 与 `check.yml` 已改为 acdev 1.2.3；本地同版本通过，尚未在 Actions 重新运行确认。
 - `desktop-e2e.yml` 尚未在 Actions 执行，等待 self-hosted runner 注册。
 - 客户机运行时的 Actions 调用：acdevd 0.5.0 不提供 `action` 操作，见 `docs/evidence/actions-2026-12-03.md` 第 6 节。
 - 客户机应用商店安装路径：官方文档说明商店仍在开发中，当前分发方式是复制包目录。
