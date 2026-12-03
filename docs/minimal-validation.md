@@ -163,6 +163,7 @@ sha256sum ytdlp-v0.1.0-local-linux-x86_64.zip
 - 已向官方提交可复现证据：https://github.com/0x00-Migration/enroll/issues/161 。
 - 2026-12-03 复测：在隔离 `HOME` 下，`install.sh --version 0.1.3` 与 `--version 1.2.3` 均返回成功，并安装对应的运行时。该缺陷在当前安装脚本与包上不再复现。
 - 0.1.3 不提供 `acdev action`（`unknown command "action"`）与 `acde.action` 测试接口；应用已声明 Actions，因此 `check.yml`、`integration.yml`、`release.yml`、`desktop-e2e.yml` 的固定版本升到 1.2.3，检查与构建步骤未改动。1.2.3 下 `acdev doctor` 无 error，`acdev check --platform linux` 与 `acdev build` 通过。
+- 2026-12-03 CI：`check.yml` 在 ubuntu-24.04 通过。`integration.yml` 首次运行失败，运行时二进制缺 `libgstvideo-1.0.so.0`；补装 GStreamer 后又缺 `libpipewire-0.3.so.0`。在 `ubuntu:24.04` 容器中逐项解析 `ldd` 依赖后，工作流补装 `libgstreamer1.0-0`、`libgstreamer-plugins-base1.0-0`、`gstreamer1.0-plugins-base`、`gstreamer1.0-plugins-good`、`libpipewire-0.3-0t64`、`liborc-0.4-0t64`、`libunwind8`、`libdw1`、`libelf1`、`libvulkan1`、`mesa-vulkan-drivers`；容器内 `acdev --version` 返回 `contract level 1`。这是 1.2.3 运行时的宿主依赖，不涉及应用代码。
 - 按当前发布策略，不立即发布 v0.1.1；使用本地构建与 CI Artifact 继续测试。
 
 ### 5.3 acdev 1.2.3 dev 运行时的响应体结束缺陷
