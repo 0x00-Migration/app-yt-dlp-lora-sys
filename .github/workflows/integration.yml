@@ -37,6 +37,20 @@ jobs:
 
       - run: acdev --version
 
+      # The 1.2.3 runtime links GStreamer and needs a Vulkan driver even when
+      # headless. ubuntu-24.04 does not ship either, and acdev dev exits with
+      # "runtime is level 0" when the runtime binary cannot load.
+      - name: Install runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgstreamer1.0-0 \
+            libgstreamer-plugins-base1.0-0 \
+            gstreamer1.0-plugins-base \
+            gstreamer1.0-plugins-good \
+            libvulkan1 \
+            mesa-vulkan-drivers
+
       - run: bun install --frozen-lockfile
 
       - name: Fetch runtime binaries
