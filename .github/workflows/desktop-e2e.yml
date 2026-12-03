@@ -1,0 +1,127 @@
+name: Desktop E2E (Dopame VM)
+
+# Third layer: the real desktop. It installs a package in the Dopame guest,
+# logs in through the greeter over VNC, and drives the app with acdev's
+# semantic tools. This job needs a self-hosted Linux runner with KVM, the
+# Dopame VM image, acdev 0.1.3 and vncdotool; see e2e/vm/README.md.
+#
+# Fork PRs never run here. A same-repo PR runs only after a maintainer adds
+# the `desktop-e2e` label, which is the review gate for code that executes on
+# the private runner. The job also runs after a successful Release workflow,
+# against the published artifact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to install (empty builds the checked-out source)'
+        required: false
+        default: ''
+      runs:
+        description: 'Consecutive runs'
+        required: false
+        default: '1'
+  pull_request:
+    types: [labeled]
+  # Run after the Release workflow finishes, so the release assets exist.
+  # `release: published` does not fire for releases created with GITHUB_TOKEN.
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-e2e-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  ACDEV_VERSION: 0.1.3
+
+jobs:
+  e2e:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push') ||
+      (github.event_name == 'pull_request' &&
+       github.event.action == 'labeled' &&
+       github.event.label.name == 'desktop-e2e' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: [self-hosted, linux, x64, dopame-vm]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+          persist-credentials: false
+          submodules: true
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - name: Install acdev
+        run: |
+          curl -fsSL https://pkgs.dopame.ai/acdev/install.sh | sh -s -- --version "$ACDEV_VERSION" --no-modify-path
+          echo "$HOME/.acdev/bin" >> "$GITHUB_PATH"
+
+      - run: acdev --version
+
+      - run: bun install --frozen-lockfile
+
+      - name: Fetch runtime binaries
+        run: sh scripts/fetch-binaries.sh
+
+      - name: Build package from this checkout
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.tag == '')
+        run: |
+          acdev check --platform linux
+          acdev build
+
+      - name: Start media servers
+        run: |
+          setsid bun e2e/vm/media.mjs > "$RUNNER_TEMP/vm-media.log" 2>&1 < /dev/null &
+          echo $! > "$RUNNER_TEMP/vm-media.pid"
+          for i in $(seq 1 120); do
+            if grep -q "media: serving" "$RUNNER_TEMP/vm-media.log"; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/vm-media.log"
+          exit 1
+
+      - name: Run desktop E2E
+        env:
+          ACDEV_VM_TRANSPORT: tcp
+          GH_TOKEN: ${{ github.token }}
+          VNC_BIN: ${{ vars.VNC_BIN }}
+          VM_E2E_EVIDENCE: ${{ github.workspace }}/evidence
+          VM_E2E_FFPROBE: ${{ github.workspace }}/public/bin/ffprobe
+          VM_E2E_FFMPEG: ${{ github.workspace }}/public/bin/ffmpeg
+        run: |
+          args=(--runs "${{ inputs.runs || '1' }}")
+          if [ -n "${{ inputs.tag }}" ]; then
+            args+=(--tag "${{ inputs.tag }}")
+          elif [ "${{ github.event_name }}" = "workflow_run" ]; then
+            args+=(--tag "${{ github.event.workflow_run.head_branch }}")
+          else
+            args+=(--package .acde)
+          fi
+          timeout 5400 bun e2e/vm/desktop-vm.mjs "${args[@]}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: desktop-e2e-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Stop media servers and clean up
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/vm-media.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/vm-media.pid")" 2>/dev/null || true
+            rm -f "$RUNNER_TEMP/vm-media.pid"
+          fi
+          rm -rf evidence
