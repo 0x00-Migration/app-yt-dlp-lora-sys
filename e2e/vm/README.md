@@ -62,7 +62,7 @@ Options:
 | `--keep-vm` | Leave the VM and app running |
 | `VM_E2E_MEDIA` | Fast media base URL (default `http://10.0.2.2:8099`) |
 | `VM_E2E_SLOW_MEDIA` | Throttled media base URL (default `http://10.0.2.2:8100`) |
-| `VM_E2E_EVIDENCE` | Evidence directory (default `/home/lora/vm-evidence`) |
+| `VM_E2E_EVIDENCE` | Evidence directory (default `evidence/` in the working tree) |
 | `VM_E2E_FFPROBE` | ffprobe used on the host (default `ffprobe` on PATH) |
 | `VNC_BIN` | vncdotool binary (default `/tmp/vncenv/bin/vncdotool`) |
 | `ACDEV_VM_PASSWORD` | Guest password (default `dopame-dev`) |

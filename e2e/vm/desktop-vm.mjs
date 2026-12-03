@@ -17,7 +17,7 @@ const PASSWORD = process.env.ACDEV_VM_PASSWORD || 'dopame-dev'
 const VNC = process.env.VNC_BIN || '/tmp/vncenv/bin/vncdotool'
 const FFPROBE = process.env.VM_E2E_FFPROBE || 'ffprobe'
 const WORK = process.env.VM_E2E_WORK || '/tmp/ytdlp-vm-e2e'
-const EVIDENCE = process.env.VM_E2E_EVIDENCE || '/home/lora/vm-evidence'
+const EVIDENCE = process.env.VM_E2E_EVIDENCE || join(process.cwd(), 'evidence')
 const GUEST_PKG = '/home/tester/.local/share/acde/packages/ytdlp'
 const GUEST_DATA = '/home/tester/.local/share/acde/apps/ytdlp'
 
