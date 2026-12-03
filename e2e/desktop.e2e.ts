@@ -1,5 +1,6 @@
 import { afterAll, expect, test } from 'acdev/test'
 import { serveSample } from './media'
+import { readJson } from './page'
 
 // Status: UNVERIFIED. This file has not run in the dopame desktop: the host
 // run fails without a session manager (ACDE_MANAGER_FD), and the guest session
@@ -22,7 +23,7 @@ desktopTest('desktop: inspect, download video, download MP3, open from history',
   await page.getByLabel('Media URL').fill(mediaUrl)
 
   const health = await page.evaluate<{ ok: boolean; binaries: { ytdlp: { version: string } } }>(
-    `fetch('/api/health').then((response) => response.json())`,
+    readJson('/api/health'),
   )
   expect(health.ok).toBe(true)
   expect(health.binaries.ytdlp.version).toContain('2026.11.23')
@@ -39,7 +40,7 @@ desktopTest('desktop: inspect, download video, download MP3, open from history',
 
   const history = await page.evaluate<{
     entries: { file: string; size: number; mode: string }[]
-  }>(`fetch('/api/history').then((response) => response.json())`)
+  }>(readJson('/api/history'))
   expect(history.entries).toHaveLength(2)
   for (const entry of history.entries) expect(entry.size).toBeGreaterThan(1000)
   expect(history.entries.some((entry) => entry.file.endsWith('.mp3'))).toBe(true)

@@ -11,15 +11,19 @@
 - 真实 Dopame OS 桌面 E2E：`e2e/vm/desktop-vm.mjs` 通过 VNC 登录真实会话，用语义操作完成四项核心功能并保存截图与 `summary.json`。
 - 可重复的测试媒体：`e2e/vm/media.mjs` 用随包 FFmpeg 生成并服务 WebM、MP4、MP3 与限速 HLS，供主机与客户机测试复用。
 - CI：`integration.yml` 在 Linux Runner 执行 `acdev test`；`desktop-e2e.yml` 在 Dopame VM self-hosted runner 执行真实桌面 E2E。
+- 总管 Actions：`inspect_media`、`download_media`、`download_audio`、`open_download` 四个操作，与界面共用同一后端 API，校验输入，报告进度并支持取消。
+- Actions 自动化测试：`e2e/actions.e2e.ts` 覆盖真实解析、参数拒绝、MP3 下载与打开、进度与取消。
 
 ### Changed
 
 - 打开下载文件改为应用内播放器，不再交给客户机默认应用。
 - 后端收到 SIGTERM 时终止进行中的预览转换，不留下子进程。
+- CI 固定 acdev 1.2.3；0.1.3 不提供 `acdev action` 与 `acde.action` 测试接口。
 
 ### Fixed
 
 - v0.1.0 在 Dopame OS 客户机内打开下载文件时交给占位“浏览器”应用、无法播放的问题。
+- 运行时未发出响应流结束信号时，页面与 Actions 按 `Content-Length` 结束读取，加载与下载状态不再卡住。
 
 ## [0.1.0] - 2026-12-02
 

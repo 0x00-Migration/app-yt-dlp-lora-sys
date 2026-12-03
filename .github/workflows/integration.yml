@@ -14,7 +14,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  ACDEV_VERSION: 0.1.3
+  # 1.2.3 is the first release that ships the acde.action test fixture; the
+  # actions suite cannot run on 0.1.3.
+  ACDEV_VERSION: 1.2.3
 
 jobs:
   test:

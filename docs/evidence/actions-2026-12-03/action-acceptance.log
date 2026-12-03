@@ -1,0 +1,116 @@
+=== environment ===
+1.2.3
+sdk 1.2.3 (contract level 1)
+acdev 1.2.3 (contract level 1): /tmp/acdev-123/prefix/versions/1.2.3/libexec/acdev
+at=2026-12-03T13:41:46Z
+
+=== inspect_media ===
+cmd: acdev action ytdlp inspect_media {"url":"http://127.0.0.1:8099/sample.mp4"}
+pending
+{
+  "ok": true,
+  "output": {
+    "id": "sample",
+    "title": "sample",
+    "duration": null,
+    "extractor": "Generic",
+    "webpageUrl": "http://127.0.0.1:8099/sample.mp4",
+    "formats": [
+      {
+        "formatId": "mp4",
+        "ext": "mp4",
+        "height": null,
+        "fps": null,
+        "vcodec": null,
+        "acodec": null,
+        "filesize": null,
+        "mergeAudio": false,
+        "label": "mp4"
+      }
+    ],
+    "direct": false
+  },
+  "approved": false
+}
+exit=0
+
+=== inspect_bad_args ===
+cmd: acdev action ytdlp inspect_media {"url":"file:///etc/passwd"}
+pending
+{
+  "error": {
+    "code": "bad_args",
+    "message": "url must be an http(s) URL."
+  },
+  "approved": false
+}
+exit=1
+
+=== download_audio ===
+cmd: acdev action ytdlp download_audio {"url":"http://127.0.0.1:8099/sample.mp4"}
+pending
+progress 0% MP3 · 0.0%
+progress 0% MP3 · 0.0%
+progress 100% MP3 · 100.0%
+{
+  "ok": true,
+  "output": {
+    "jobId": "48afd1e0-9520-48b0-b661-2bc66b4563cb",
+    "title": "http://127.0.0.1:8099/sample.mp4",
+    "mode": "audio",
+    "file": "/home/lora/.local/share/acde/apps/ytdlp/downloads/sample [sample] [audio].mp3",
+    "size": 56462
+  },
+  "approved": false
+}
+exit=0
+
+=== open_download ===
+cmd: acdev action ytdlp open_download {"id":"48afd1e0-9520-48b0-b661-2bc66b4563cb"}
+pending
+{
+  "ok": true,
+  "output": {
+    "kind": "audio",
+    "url": "/api/play/48afd1e0-9520-48b0-b661-2bc66b4563cb",
+    "name": "sample [sample] [audio].mp3",
+    "file": "/home/lora/.local/share/acde/apps/ytdlp/downloads/sample [sample] [audio].mp3",
+    "preview": false
+  },
+  "approved": false
+}
+exit=0
+
+=== download_media ===
+cmd: acdev action ytdlp download_media {"url":"http://127.0.0.1:8099/sample.mp4"}
+pending
+progress 0% Video · 0.0%
+progress 0% Video · 0.0%
+progress 100% Video · 100.0%
+{
+  "ok": true,
+  "output": {
+    "jobId": "6bb1edf1-e1ab-415e-8d51-384b8ee69abe",
+    "title": "http://127.0.0.1:8099/sample.mp4",
+    "mode": "video",
+    "file": "/home/lora/.local/share/acde/apps/ytdlp/downloads/sample [sample] [mp4].mp4",
+    "size": 335660
+  },
+  "approved": false
+}
+exit=0
+
+=== cancel_download_media (SIGINT after first progress) ===
+pending
+progress 0% Video · 0.0%
+progress 0% Video · 0.0%
+{
+  "error": {
+    "code": "cancelled",
+    "message": "the caller cancelled it"
+  },
+  "approved": false
+}
+exit=1
+
+=== done ===

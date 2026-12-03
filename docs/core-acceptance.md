@@ -17,7 +17,7 @@ F04 指应用内播放器打开并实际播放下载文件。v0.1.0 在客户机
 
 两层，互相独立：
 
-1. **主机级自动化**：`acdev test --timeout 180000`，headless 会话，覆盖解析、下载、进度、MP3、播放器控件。
+1. **主机级自动化**：`acdev test --timeout 180000`，headless 会话，覆盖解析、下载、进度、MP3、播放器控件与四个 Actions。
 2. **真实桌面自动化**：`e2e/vm/desktop-vm.mjs` 在 Dopame OS 客户机内安装包、通过 VNC 登录真实会话、用 `acdev inspect/query/act/eval --session vm` 驱动应用。连续 3 次，每次从空的应用数据目录开始。
 
 命令：
@@ -32,13 +32,13 @@ ACDEV_VM_TRANSPORT=tcp bun e2e/vm/desktop-vm.mjs --package .acde --runs 3
 
 ## 结果
 
-主机级，2026-12-03 在 `acam-lab` 的同步工作副本执行：
+主机级，2026-12-03 在 `acam-lab` 的同步工作副本用 acdev 1.2.3 连续执行 3 次，每次结果相同：
 
 ```text
-acdev test: 7 tests in 4 files: 7 passed, 0 failed, 1 not run (skipped, todo, or not matched by -t)
+acdev test: 12 tests in 5 files: 12 passed, 0 failed, 1 not run (skipped, todo, or not matched by -t)
 ```
 
-`desktop.e2e.ts` 跳过，因为 headless 会话没有桌面；桌面路径由客户机 E2E 覆盖。
+`desktop.e2e.ts` 跳过，因为 headless 会话没有桌面；桌面路径由客户机 E2E 覆盖。原始输出见 `docs/evidence/actions-2026-12-03/suite-3x.log`。
 
 客户机桌面级：3 次 × 7 项 = **21 passed, 0 failed**。逐次原始输出见 `docs/evidence/desktop-e2e-2026-12-03.md`，截图与 `summary.json` 在同目录 `desktop-e2e-2026-12-03/`。
 
@@ -72,8 +72,16 @@ acdev test: 7 tests in 4 files: 7 passed, 0 failed, 1 not run (skipped, todo, or
 - 客户机结果：MP4、WebM、MP3 三条历史记录均在应用内播放，`currentTime` 前进约 1.9 秒；控件显示 Close / Pause / preview。
 - 截图：[MP4 预览](evidence/desktop-e2e-2026-12-03/run1-f04-mp4-preview.png)、[WebM](evidence/desktop-e2e-2026-12-03/run1-f04-webm-direct.png)、[MP3](evidence/desktop-e2e-2026-12-03/run1-f04-mp3-direct.png)
 
+## 总管操作与总管调用
+
+- **语义化界面（总管操作）**：只用 `acdev act` 的 ref 与 `acdev inspect` 的语义树完成输入、解析与 MP3 下载；控件具有 `textbox "Media URL"`、`button "Inspect"`、`combobox "Format"`、`button "Download video"`、`button "Download MP3"`、`progressbar`、`button "Cancel"`、`button "Open <title>"` 等角色与名称，不依赖固定坐标。
+- **Actions（总管调用）**：`acde.config.jsonc` 声明 `inspect_media`、`download_media`、`download_audio`、`open_download`，覆盖 F01–F04；处理函数在 `src/frontend/actions.js`，与界面共用同一后端 API。
+- 实际调用：4 个 Action 均返回真实结果；非法 URL 返回 `bad_args`；限速下载中取消返回 `cancelled`；5 项 Actions 自动化测试连续 3 轮通过。
+- 原始日志与命令见 `docs/evidence/actions-2026-12-03.md`。
+
 ## 边界
 
 - 官方 `acdev test --vm` 仍受 issue #1 阻塞；桌面验收使用独立的 VNC 登录适配层，两者分开报告。
-- 官方 Check/Build/Release 受上游 acdev 0.1.3 安装缺陷阻塞（0x00-Migration/enroll#161）；本次验收使用本地构建产物。
+- 2026-12-03 复测：acdev 0.1.3 与 1.2.3 在隔离 `HOME` 下均可干净安装；0.1.3 仍不提供 `acdev action` 与 `acde.action` 测试接口，因此 CI 固定版本升至 1.2.3。此前记录的上游安装缺陷（0x00-Migration/enroll#161）不再复现。
+- Actions 调用在 acdev 1.2.3 的 dev 运行时验证；客户机运行时（acdevd 0.5.0）不提供 `action` 操作，客户机内调用为 BLOCKED。
 - 本记录不代替官方比赛评分。

@@ -1,5 +1,6 @@
 import { afterAll, expect, test, type AppWindow } from 'acdev/test'
 import { ensureSample, ensureWebmSample, root, serveMedia } from './media'
+import { readJson } from './page'
 import { join } from 'node:path'
 
 const media = await serveMedia(join(root, '.acde', 'test-media'))
@@ -17,7 +18,8 @@ async function download(page: AppWindow, url: string, mode: 'video' | 'audio') {
 }
 
 async function historyLength(page: AppWindow) {
-  return page.evaluate<number>(`fetch('/api/history').then((r) => r.json()).then((d) => d.entries.length)`)
+  const history = await page.evaluate<{ entries: unknown[] }>(readJson('/api/history'))
+  return history.entries.length
 }
 
 // The list reloads after a download finishes. Wait for this download's entry,

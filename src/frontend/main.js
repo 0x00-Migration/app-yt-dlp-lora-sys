@@ -1,3 +1,6 @@
+import { api } from './api.js'
+import { registerActions } from './actions.js'
+
 const healthEl = document.querySelector('#health')
 const form = document.querySelector('#inspect-form')
 const urlInput = document.querySelector('#url')
@@ -35,18 +38,6 @@ let playerToken = 0
 function say(text, isError = false) {
   messageEl.textContent = text
   messageEl.dataset.error = isError ? 'true' : 'false'
-}
-
-async function api(path, options) {
-  const response = await fetch(path, options)
-  let data = null
-  try {
-    data = await response.json()
-  } catch {
-    data = { error: `HTTP ${response.status}` }
-  }
-  if (!response.ok) throw new Error(data?.error ?? `HTTP ${response.status}`)
-  return data
 }
 
 function bytes(value) {
@@ -346,11 +337,13 @@ async function openEntry(entry) {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ id: entry.id }),
     })
-    if (token !== playerToken) return
+    if (token !== playerToken) return null
     startPlayer(result)
+    return result
   } catch (error) {
-    if (token !== playerToken) return
+    if (token !== playerToken) return null
     setPlayerStatus(error.message, true)
+    return null
   }
 }
 
@@ -413,3 +406,4 @@ playerDialog.addEventListener('close', () => {
 
 loadHealth()
 loadHistory()
+registerActions({ openEntry })
