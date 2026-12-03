@@ -1,0 +1,39 @@
+# Changelog
+
+本项目所有用户可感知的变更记录在此文件。格式依据 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
+
+## [Unreleased]
+
+### Added
+
+- 应用内媒体播放器：下载历史中的 MP4、WebM、MP3 可在应用内直接播放，支持播放/暂停、进度拖动与时间显示。
+- MP4 预览转换：客户机 Web 引擎不能解码的 MP4 由随包 FFmpeg 转换为 WebM 后播放，转换结果按源文件路径、大小与修改时间缓存。
+- 真实 Dopame OS 桌面 E2E：`e2e/vm/desktop-vm.mjs` 通过 VNC 登录真实会话，用语义操作完成四项核心功能并保存截图与 `summary.json`。
+- 可重复的测试媒体：`e2e/vm/media.mjs` 用随包 FFmpeg 生成并服务 WebM、MP4、MP3 与限速 HLS，供主机与客户机测试复用。
+- CI：`integration.yml` 在 Linux Runner 执行 `acdev test`；`desktop-e2e.yml` 在 Dopame VM self-hosted runner 执行真实桌面 E2E。
+
+### Changed
+
+- 打开下载文件改为应用内播放器，不再交给客户机默认应用。
+- 后端收到 SIGTERM 时终止进行中的预览转换，不留下子进程。
+
+### Fixed
+
+- v0.1.0 在 Dopame OS 客户机内打开下载文件时交给占位“浏览器”应用、无法播放的问题。
+
+## [0.1.0] - 2026-12-02
+
+首个可安装版本，完成 yt-dlp 最小迁移闭环。
+
+### Added
+
+- 输入媒体地址后由随包 yt-dlp 解析标题与可选格式。
+- 选择格式下载视频，界面显示来自实际下载过程的实时进度。
+- 仅下载音频并转换为 MP3。
+- 下载历史，记录标题、模式、文件大小与完成时间。
+- 随包 yt-dlp、FFmpeg、FFprobe，以及固定版本的下载与校验脚本 `scripts/fetch-binaries.sh`。
+- 官方 Check/Build/Release 工作流与 GitHub Release 产物 `ytdlp-v0.1.0-linux-x86_64.zip`。
+
+### Known issues
+
+- 在 Dopame OS 客户机内打开下载文件时，`acde:openPath` 把文件交给占位“浏览器”应用，文件未打开（F04 在客户机内不可用）。Unreleased 中的内置播放器修复了该问题。
