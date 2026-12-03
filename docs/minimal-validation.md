@@ -14,6 +14,8 @@
 | 随包 yt-dlp | `2026.11.23`，PyInstaller `yt-dlp_linux`，SHA-256 `249ddb058234276bc449b9cd9492aad9f133bda5923c61a9e39983ae114ef17d` |
 | 随包 FFmpeg | BtbN `ffmpeg-n8.1.3-1018-g945159fc5b-linux64-lgpl-8.1`，SHA-256 `254dbd9798cfd2248168239121a3385f06c6d41919051ebe11a5317c2ac2af5e` |
 | 测试媒体 | 随包 FFmpeg 生成的 `testsrc` + 440 Hz 正弦波素材：6 秒 MP4、WebM（VP8/Opus）、20 秒长样本，以及 360p/480p/720p 的 HLS，由本地 HTTP 服务提供 |
+| 客户机 | Dopame OS 镜像（2026-11-22 构建），QEMU 8.2.2，VNC `127.0.0.1:5900`，acdevd 0.5.0 over tcp |
+| 桌面自动化 | `vncdotool` 位于 `/tmp/vncenv/bin/vncdotool` |
 
 ## 2. 构建与主机级端到端测试
 
@@ -90,6 +92,8 @@ sha256sum ytdlp-v0.1.0-local-linux-x86_64.zip
 - `acdev test --vm` 仍会重新执行 root 登录，因此官方桌面 e2e 路径依旧不可用。
 - 2026-12-03 再次执行 `acdev test --vm`：仍在 `acdevd connect` 停止（子进程停在 `vsock_connectible_wait_d`），10 分钟后手动终止。
 - 尝试绕过 root 登录：以 greeter 用户（uid 962）执行 `acdes greeter login tester < 密码文件`，结果 `LOGIN_CODE=124`，没有创建 tester 会话；该路径不能绕过缺陷。
+- 改用 `ACDEV_VM_TRANSPORT=tcp acdev vm start --vnc`：`acdev vm status` 显示 `acdevd (over tcp (127.0.0.1:35813)): 0.5.0`，daemon 可连接；`acdev vm login tester` 仍返回 exit 124，`acdev test --vm` 仍停在登录。传输方式不是阻塞点。
+- 通过 VNC 在真实 greeter 登录 tester 后，`acdev webs/inspect/query/act/eval/screen --session vm` 全部可用。该路径用于第 6 节的桌面自动化；没有修改系统代理、认证机制或登录返回值。
 - 未升级 acdev：官方 CI 固定 0.1.3；1.2.3 的相关修复无法在混淆代码中确认，升级会偏离官方工具链。
 - `acdev test --desktop dopame` 在主机上启动桌面失败：
   `desktop needs the session manager (ACDE_MANAGER_FD)`，随后 acdev 运行时以 134 退出（double free）。
@@ -151,7 +155,60 @@ sha256sum ytdlp-v0.1.0-local-linux-x86_64.zip
 
 结论：v0.1.0 可在客户机内安装并完成 F01–F03，但 F04 不通过；当前构建已修复。客户机验收与后续发布应使用含内置播放器的构建。
 
-## 6. 验收状态
+### 5.2 v0.1.1 发布：BLOCKED
+
+- 2026-12-03 重试 Release 流程（run 47048401803），在 `Install acdev` 步骤失败。
+- 直接检查 0.1.3 运行时包：`acdevrt-x86_64-unknown-linux-gnu.tar.zst` 的内容只有根目录的 `acdev`，而安装脚本要求 `runtime/acde`；该文件 SHA-256 为 `ba3323e4…956ec`，与 `SHA256SUMS` 一致，因此不是下载损坏，而是上游重新发布的包布局变化。
+- 未修改官方 `check.yml` / `release.yml`；v0.1.1 等上游修复后重新发布。
+
+## 6. 桌面 E2E 自动化
+
+`acdev test --vm` 的自动登录仍受 issue #1 阻塞（见 4.1）。项目适配层 `e2e/vm/desktop-vm.mjs` 只替换登录步骤：
+
+1. 通过 VNC 在真实 greeter 中登录 tester，确认 logind 会话存在。
+2. 安装 GitHub Release 产物或本地 `.acde` 包，结束会话并重新登录，让桌面重新扫描包清单。
+3. 用 `acdev webs/inspect/query/act/eval/screen --session vm` 操作真实窗口。
+4. 断言客户机内的真实文件大小、`ffprobe` 结果与媒体 `currentTime` 前进。
+
+媒体由 `e2e/vm/media.mjs` 生成并服务：8099 提供 WebM/MP4/MP3，8100 以约 160 KB/s 提供 16 秒 HLS master（360p/720p）。
+
+命令：
+
+```sh
+sh scripts/fetch-binaries.sh
+bun e2e/vm/media.mjs &
+ACDEV_VM_TRANSPORT=tcp bun e2e/vm/desktop-vm.mjs --package .acde --runs 3
+ACDEV_VM_TRANSPORT=tcp bun e2e/vm/desktop-vm.mjs --tag v0.1.0 --runs 1
+```
+
+结果（2026-12-03）：
+
+- 当前构建，连续 3 次：21 项通过，0 项失败（每次 7 项）。每轮从空的应用数据目录开始，不依赖上一轮历史或缓存。
+  - F01：HLS master 列出 `3000 · mp4 · 720p` 与 `900 · mp4 · 360p`，标题 `master`。
+  - F02：选择 360p，下载过程记录到 0 到 100 之间的真实百分比；客户机文件大于 100,000 字节，`ffprobe` 为 640×360。
+  - F02b：WebM 473,839 字节；F03：MP3 由 yt-dlp 转出，`ffprobe` 为 `mp3`。
+  - F04：MP4（经应用内转换）、WebM、MP3 三条历史记录均在播放器中播放，`currentTime` 前进约 1.9 秒。
+- 改用 `e2e/vm/media.mjs` 生成的媒体再跑一次：7 项通过，0 项失败；360p 文件 970,621 字节，进度为 0→100，WebM 526,598 字节。证据在 `/home/lora/vm-evidence-media/`。
+- v0.1.0 Release 产物：4 项通过，3 项失败。F01–F03 通过；三条 F04 检查都因 v0.1.0 没有内置播放器而失败。适配层能确定性地发现该回归，失败不是环境抖动。
+- 证据：`/home/lora/vm-evidence-3x-20261203/`（`summary.json` 与每项截图），单次复核在 `/home/lora/vm-evidence-confirm/`。
+
+限制：
+
+- 客户机用户固定为 tester（uid 1001），密码来自 `ACDEV_VM_PASSWORD`；greeter 布局变化时 Tab 序列需要更新。
+- 适配层要求宿主能运行 QEMU VNC 与 vncdotool，并能从客户机访问 `10.0.2.2`。
+- 这不是官方 `acdev test --vm`；两者分开报告，官方路径仍为 BLOCKED。
+
+### 6.1 CI 分层
+
+| 工作流 | 层 | 触发 | 状态 |
+|---|---|---|---|
+| `check.yml` | 官方检查与构建 | 每次 push/PR | 受 5.2 的上游安装缺陷阻塞 |
+| `integration.yml` | 主机级集成测试（`acdev test`） | 每次 push/PR | 已加入；尚未在 Actions 执行，安装步骤同样受 5.2 阻塞 |
+| `desktop-e2e.yml` | 真实 Dopame 桌面 | 打标签的同仓库 PR、Release 工作流成功后、手动 | 已加入；需先配置 self-hosted runner，尚未在 Actions 执行 |
+
+`desktop-e2e.yml` 的安全边界：fork PR 不进入 runner；同仓库 PR 只有维护者添加 `desktop-e2e` 标签后才执行，标签即审查门。作业只读仓库内容，PR 场景构建当前 checkout 并以 `--package .acde` 测试；Release 工作流成功后用该 tag 的发布产物测试，不用 `release: published`（用 `GITHUB_TOKEN` 创建的 Release 不会触发该事件）。结束上传 `evidence/` 并停止媒体服务。
+
+## 7. 验收状态
 
 | 项目 | 状态 | 依据 |
 |---|---|---|
@@ -165,9 +222,15 @@ sha256sum ytdlp-v0.1.0-local-linux-x86_64.zip
 | v0.1.0 在 Dopame 客户机内安装并启动 | PASS | Release 产物解压安装；会话重启后应用启动，状态行显示随包版本 |
 | v0.1.0 客户机内 F01–F03 | PASS | 真实解析；WebM 473,839 字节；MP3 经 ffprobe 确认 |
 | v0.1.0 客户机内 F04 | FAIL | Open 交给“浏览器”占位应用，未打开文件；当前构建的内置播放器 PASS |
+| 桌面 E2E 自动化（当前构建） | PASS | 连续 3 次，21/21 项通过；真实文件、ffprobe 与播放时间 |
+| v0.1.0 发布产物桌面 E2E | FAIL | 4/7 通过；三条 F04 因 v0.1.0 无内置播放器稳定失败 |
+| v0.1.1 发布 | BLOCKED | 上游 0.1.3 运行时包缺 `runtime/acde`，Release 与 Check 均在安装步骤失败 |
+| CI 主机级集成测试 | UNVERIFIED | `integration.yml` 已加入，未在 Actions 执行 |
+| CI 桌面 E2E | UNVERIFIED | `desktop-e2e.yml` 已加入，self-hosted runner 尚未配置 |
 
-## 7. 未验证事项
+## 8. 未验证事项
 
 - `acdev test --vm` 的桌面端到端测试（停在 `acdevd connect`，受 issue #1 阻塞）。
-- 后续发布产物在客户机内的 F04：v0.1.0 失败，需用含内置播放器的构建重新验证。
+- 含内置播放器的 v0.1.1 发布产物在客户机内的完整回归：发布被 5.2 阻塞；当前构建已通过同一适配层的 3 次运行。
+- `integration.yml` 与 `desktop-e2e.yml` 尚未在 GitHub Actions 实际执行。
 - 客户机应用商店安装路径：官方文档说明商店仍在开发中，当前分发方式是复制包目录。
