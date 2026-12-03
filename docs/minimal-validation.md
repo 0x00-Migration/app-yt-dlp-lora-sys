@@ -181,16 +181,15 @@ ACDEV_VM_TRANSPORT=tcp bun e2e/vm/desktop-vm.mjs --package .acde --runs 3
 ACDEV_VM_TRANSPORT=tcp bun e2e/vm/desktop-vm.mjs --tag v0.1.0 --runs 1
 ```
 
-结果（2026-12-03）：
+结果（2026-12-03，提交 `aed27dd`，媒体由 `e2e/vm/media.mjs` 生成）：
 
 - 当前构建，连续 3 次：21 项通过，0 项失败（每次 7 项）。每轮从空的应用数据目录开始，不依赖上一轮历史或缓存。
   - F01：HLS master 列出 `3000 · mp4 · 720p` 与 `900 · mp4 · 360p`，标题 `master`。
-  - F02：选择 360p，下载过程记录到 0 到 100 之间的真实百分比；客户机文件大于 100,000 字节，`ffprobe` 为 640×360。
-  - F02b：WebM 473,839 字节；F03：MP3 由 yt-dlp 转出，`ffprobe` 为 `mp3`。
+  - F02：选择 360p，下载过程记录到 0 到 100 之间的真实百分比；客户机文件 970,621 字节，`ffprobe` 为 640×360。
+  - F02b：WebM 526,598 字节；F03：MP3 54,621 字节，由 yt-dlp 转出，`ffprobe` 为 `mp3`。
   - F04：MP4（经应用内转换）、WebM、MP3 三条历史记录均在播放器中播放，`currentTime` 前进约 1.9 秒。
-- 改用 `e2e/vm/media.mjs` 生成的媒体再跑一次：7 项通过，0 项失败；360p 文件 970,621 字节，进度为 0→100，WebM 526,598 字节。证据在 `/home/lora/vm-evidence-media/`。
 - v0.1.0 Release 产物：4 项通过，3 项失败。F01–F03 通过；三条 F04 检查都因 v0.1.0 没有内置播放器而失败。适配层能确定性地发现该回归，失败不是环境抖动。
-- 证据：`/home/lora/vm-evidence-3x-20261203/`（`summary.json` 与每项截图），单次复核在 `/home/lora/vm-evidence-confirm/`。
+- 证据：`/home/lora/vm-evidence-final/`（`summary.json` 与每项截图）；逐项输出另见 `docs/evidence/desktop-e2e-2026-12-03.md`。早前的单次复核在 `/home/lora/vm-evidence-confirm/`。
 
 限制：
 
