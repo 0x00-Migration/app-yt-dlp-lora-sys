@@ -98,12 +98,30 @@ jobs:
           VM_E2E_EVIDENCE: ${{ github.workspace }}/evidence
           VM_E2E_FFPROBE: ${{ github.workspace }}/public/bin/ffprobe
           VM_E2E_FFMPEG: ${{ github.workspace }}/public/bin/ffmpeg
+          EVENT_NAME: ${{ github.event_name }}
+          TAG_INPUT: ${{ inputs.tag }}
+          RUNS_INPUT: ${{ inputs.runs }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        # Inputs arrive through the environment and are validated here. Never
+        # interpolate them into the script: a crafted value would run as shell.
         run: |
-          args=(--runs "${{ inputs.runs || '1' }}")
-          if [ -n "${{ inputs.tag }}" ]; then
-            args+=(--tag "${{ inputs.tag }}")
-          elif [ "${{ github.event_name }}" = "workflow_run" ]; then
-            args+=(--tag "${{ github.event.workflow_run.head_branch }}")
+          runs="${RUNS_INPUT:-1}"
+          if ! printf '%s' "$runs" | grep -Eq '^([1-9]|10)$'; then
+            echo "runs must be an integer between 1 and 10, got '$runs'" >&2
+            exit 1
+          fi
+          args=(--runs "$runs")
+
+          tag="$TAG_INPUT"
+          if [ -z "$tag" ] && [ "$EVENT_NAME" = "workflow_run" ]; then
+            tag="$HEAD_BRANCH"
+          fi
+          if [ -n "$tag" ]; then
+            if ! printf '%s' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+              echo "tag must look like v1.2.3, got '$tag'" >&2
+              exit 1
+            fi
+            args+=(--tag "$tag")
           else
             args+=(--package .acde)
           fi
