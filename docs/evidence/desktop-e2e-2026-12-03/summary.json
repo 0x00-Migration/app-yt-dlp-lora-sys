@@ -1,0 +1,285 @@
+{
+  "summary": {
+    "install": "package:/home/lora/work/app-yt-dlp-lora-sys/.acde",
+    "at": "2026-12-03T07:26:10.996Z",
+    "runs": 3,
+    "passed": 21,
+    "failed": 0,
+    "failures": []
+  },
+  "all": [
+    {
+      "run": 1,
+      "results": [
+        {
+          "name": "F01 formats",
+          "ok": true,
+          "value": {
+            "title": "master",
+            "options": [
+              "3000 · mp4 · 720p",
+              "900 · mp4 · 360p"
+            ]
+          }
+        },
+        {
+          "name": "F02 progress and video",
+          "ok": true,
+          "value": {
+            "percents": [
+              0,
+              5,
+              16.8,
+              32,
+              41.3,
+              40.1,
+              52.1,
+              75.1,
+              81.6,
+              91,
+              100
+            ],
+            "file": "master [master] [900].mp4",
+            "size": 970621,
+            "res": "640x360"
+          }
+        },
+        {
+          "name": "F02b webm download",
+          "ok": true,
+          "value": {
+            "file": "sample [sample] [webm].webm",
+            "size": 526598
+          }
+        },
+        {
+          "name": "F03 mp3",
+          "ok": true,
+          "value": {
+            "file": "sample [sample] [audio].mp3",
+            "size": 54621,
+            "format": "mp3"
+          }
+        },
+        {
+          "name": "F04 mp4 preview",
+          "ok": true,
+          "value": {
+            "entry": "masterVideo · 947.9 KiB · 2026/12/3 15:24:42Open",
+            "seconds": [
+              0.1706666666666667,
+              2.09066666666667
+            ],
+            "buttons": "Close Pause preview"
+          }
+        },
+        {
+          "name": "F04 webm direct",
+          "ok": true,
+          "value": {
+            "entry": "sampleVideo · 514.3 KiB · 2026/12/3 15:24:46Open",
+            "seconds": [
+              0.38399999999999995,
+              2.282666666666669
+            ],
+            "buttons": "Close Pause preview"
+          }
+        },
+        {
+          "name": "F04 mp3 direct",
+          "ok": true,
+          "value": {
+            "entry": "sampleMP3 · 53.3 KiB · 2026/12/3 15:24:47Open",
+            "seconds": [
+              0.384,
+              2.2826666666666666
+            ],
+            "buttons": "Close Pause preview"
+          }
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "results": [
+        {
+          "name": "F01 formats",
+          "ok": true,
+          "value": {
+            "title": "master",
+            "options": [
+              "3000 · mp4 · 720p",
+              "900 · mp4 · 360p"
+            ]
+          }
+        },
+        {
+          "name": "F02 progress and video",
+          "ok": true,
+          "value": {
+            "percents": [
+              0,
+              5,
+              16.7,
+              32,
+              41.3,
+              40.1,
+              52.1,
+              78.4,
+              81.6,
+              91,
+              100
+            ],
+            "file": "master [master] [900].mp4",
+            "size": 970621,
+            "res": "640x360"
+          }
+        },
+        {
+          "name": "F02b webm download",
+          "ok": true,
+          "value": {
+            "file": "sample [sample] [webm].webm",
+            "size": 526598
+          }
+        },
+        {
+          "name": "F03 mp3",
+          "ok": true,
+          "value": {
+            "file": "sample [sample] [audio].mp3",
+            "size": 54621,
+            "format": "mp3"
+          }
+        },
+        {
+          "name": "F04 mp4 preview",
+          "ok": true,
+          "value": {
+            "entry": "masterVideo · 947.9 KiB · 2026/12/3 15:25:15Open",
+            "seconds": [
+              0.21333333333333337,
+              2.1333333333333364
+            ],
+            "buttons": "Close Pause preview"
+          }
+        },
+        {
+          "name": "F04 webm direct",
+          "ok": true,
+          "value": {
+            "entry": "sampleVideo · 514.3 KiB · 2026/12/3 15:25:18Open",
+            "seconds": [
+              0.40533333333333327,
+              2.304000000000002
+            ],
+            "buttons": "Close Pause preview"
+          }
+        },
+        {
+          "name": "F04 mp3 direct",
+          "ok": true,
+          "value": {
+            "entry": "sampleMP3 · 53.3 KiB · 2026/12/3 15:25:20Open",
+            "seconds": [
+              0.384,
+              2.2826666666666666
+            ],
+            "buttons": "Close Pause preview"
+          }
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "results": [
+        {
+          "name": "F01 formats",
+          "ok": true,
+          "value": {
+            "title": "master",
+            "options": [
+              "3000 · mp4 · 720p",
+              "900 · mp4 · 360p"
+            ]
+          }
+        },
+        {
+          "name": "F02 progress and video",
+          "ok": true,
+          "value": {
+            "percents": [
+              0,
+              5,
+              16.7,
+              32,
+              41.3,
+              40.1,
+              52.1,
+              78.4,
+              81.6,
+              91,
+              100
+            ],
+            "file": "master [master] [900].mp4",
+            "size": 970621,
+            "res": "640x360"
+          }
+        },
+        {
+          "name": "F02b webm download",
+          "ok": true,
+          "value": {
+            "file": "sample [sample] [webm].webm",
+            "size": 526598
+          }
+        },
+        {
+          "name": "F03 mp3",
+          "ok": true,
+          "value": {
+            "file": "sample [sample] [audio].mp3",
+            "size": 54621,
+            "format": "mp3"
+          }
+        },
+        {
+          "name": "F04 mp4 preview",
+          "ok": true,
+          "value": {
+            "entry": "masterVideo · 947.9 KiB · 2026/12/3 15:25:48Open",
+            "seconds": [
+              0.25600000000000006,
+              2.1546666666666696
+            ],
+            "buttons": "Close Pause preview"
+          }
+        },
+        {
+          "name": "F04 webm direct",
+          "ok": true,
+          "value": {
+            "entry": "sampleVideo · 514.3 KiB · 2026/12/3 15:25:51Open",
+            "seconds": [
+              0.38399999999999995,
+              2.282666666666669
+            ],
+            "buttons": "Close Pause preview"
+          }
+        },
+        {
+          "name": "F04 mp3 direct",
+          "ok": true,
+          "value": {
+            "entry": "sampleMP3 · 53.3 KiB · 2026/12/3 15:25:53Open",
+            "seconds": [
+              0.384,
+              2.2826666666666666
+            ],
+            "buttons": "Close Pause preview"
+          }
+        }
+      ]
+    }
+  ]
+}
