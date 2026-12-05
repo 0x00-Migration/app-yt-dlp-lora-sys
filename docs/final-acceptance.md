@@ -1,0 +1,175 @@
+# 最终验收记录：de5e899
+
+本记录是 Star Hunter 千星项目迁移挑战赛的最终验收依据。验收对象是合并后的
+`main`（`de5e899`）由 GitHub Actions 构建的完整应用包，安装在 acam-lab 的
+隔离 Dopame OS 客户机中，通过系统应用入口启动，连续运行三轮端到端测试。
+
+本地自测结果不代表官方比赛评分。
+
+## 1. 验收对象
+
+| 项 | 值 |
+|---|---|
+| 源码分支 | `main` |
+| 源码提交 | `de5e89953180a998078182e8729d301f2040686a`（PR #4–#7 合并后） |
+| 构建工作流 | Check and build，run 47521918243，success |
+| 集成测试 | Integration tests，run 47521918193，success |
+| Artifact | `package-de5e89953180a998078182e8729d301f2040686a`，id 15932773864，162,491,263 字节 |
+| Artifact SHA-256 | `0ffd8d1a9c9ffa5de0671b6b3aa9ae58a8cc3ccb13bb777de7a6490df673f968`（GitHub digest，下载后本地复算一致） |
+| 客户机镜像 | `dopameos-20261205T020004Z-x86_64.qcow2`，sha256 `87fbad14fab4232c0da6dd66d7db4ed6bd09543172fd3dfcafb6ce9080f1c295` |
+| 宿主 | acam-lab，Ubuntu 24.04.5 LTS，kernel 6.17.0-1033-oem，QEMU 8.2.2，KVM，4 vCPU / 8 GiB |
+| acdev | 1.2.3（sdk 1.2.3，contract level 1） |
+| 客户机运行时 | Dopame Linux 7.3.5-1-ackernel，acdevd 0.5.0，acdes 0.2.1-ces.7 |
+| 安装路径 | `/home/tester/.local/share/acde/packages/ytdlp` |
+| 数据目录 | `/home/tester/.local/share/acde/apps/ytdlp` |
+| 启动方式 | 结束桌面会话后重新登录，通过 `acdes open --app ytdlp` 从系统应用入口启动 |
+| 测试工具 | `e2e/vm/desktop-vm.mjs`，三轮，`--record` |
+
+安装包完整性按文件校验：宿主解压产物与客户机安装目录都是 13 个文件，
+每个文件的 SHA-256 与 `package.sha256` 一致。测试前删除客户机旧安装目录，
+避免历史构建的残留文件混入验收对象。
+
+本轮验收使用了 `e2e/vm/desktop-vm.mjs` 的安装清理修复。`e2e/` 不进入构建
+产物，因此该修复不改变被测应用包，也不影响上面的包清单。
+
+## 2. 总管 Actions 实现路径
+
+### 2.1 调用入口
+
+总管调用通过官方 CLI 的会话路由发起：
+
+```sh
+acdev action ytdlp inspect_media '{"url":"http://10.0.2.2:8100/master.m3u8"}' --session vm
+acdev action ytdlp download_media '{"url":"...","formatId":"900"}' --session vm
+acdev action ytdlp download_audio  '{"url":"..."}' --session vm
+acdev action ytdlp open_download   '{"id":"<jobId>"}' --session vm
+```
+
+`--session vm` 让 CLI 把请求交给客户机中已登录桌面会话的管理器，而不是
+直接调用 acdevd 的调试接口。返回值包含 `ok`、真实结果与 `untrusted: true`
+标记；三轮测试共 33 次调用，全部返回 `ok: true`。
+
+### 2.2 为什么不再使用 acdevd 调试接口
+
+acdevd 0.5.0 的调试接口没有 `action` 操作，早期直接请求它返回
+`no op action in a single-app session`，因此当时把客户机内调用标记为
+BLOCKED。该结论只对调试接口成立，不代表客户机无法分发 Actions。
+
+官方分发路径不经过 acdevd 的调试接口：桌面会话中的 acdes 管理器把
+`app.operate` 请求交给 `system-agent`，由它执行审批并向应用投递操作。
+`acdev action --session vm` 正是这条路径的客户端入口，因此无需替换系统
+代理、无需模拟分发，也不需要审批绕过。
+
+### 2.3 调用链
+
+1. 测试进程执行 `acdev action <app> <action> <json> --session vm`。
+2. acdev 把请求写入客户机会话，acdes 管理器记录
+   `the system agent is asked for "app.operate" {"app":"ytdlp","action":...,"risk_kind":"risky"}`。
+3. `system-agent` 按审批规则裁定，写入 journald 审计：
+   `audit id=... uid=1001 op=app.operate verdict=granted by=rule rule=33`。
+4. 应用内注册的 Action 处理函数执行，复用与界面相同的后端业务逻辑，
+   返回真实执行结果。
+5. CLI 输出 JSON；测试记录进度、文件路径、大小与 SHA-256。
+
+### 2.4 审批证据
+
+验收窗口（2026-12-05 22:18–22:25）内共 33 次 `app.operate` 请求，全部
+`verdict=granted`，规则 `rule=33`（开发者模式自动批准）。示例：
+
+```text
+12月 05 22:24:58 dopame acdes[46737]: ... the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-32)
+12月 05 22:24:58 dopame acdes-system-agent[403]: ... audit id=a-2026-12-05-000109 request=operate-32 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:25:00 dopame acdes[46737]: ... the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-33)
+12月 05 22:25:00 dopame acdes-system-agent[403]: ... audit id=a-2026-12-05-000110 request=operate-33 uid=1001 op=app.operate verdict=granted by=rule rule=33
+```
+
+完整审计见 `docs/evidence/final-2026-12-05/agent-audit.log`。
+
+### 2.5 实际结果
+
+三轮结果一致，下表为每轮的实测值：
+
+| Action | 输入 | 实际结果 |
+|---|---|---|
+| `inspect_media` | `master.m3u8` | 标题 `master`，2 个格式（3000 · 720p、900 · 360p），`untrusted: true` |
+| `download_media` | `master.m3u8`，格式 900 | `master [master] [900].mp4`，970,621 字节，sha256 `5a9a7113…f4d45961`，进度 0→100 |
+| `download_audio` | `sample.webm` | `sample [sample] [audio].mp3`，54,621 字节，sha256 `68488e61…0cd87f1a002` |
+| `open_download` | 上一步 `jobId` | `kind: video`，`preview: true`，返回播放地址与文件 SHA-256 |
+| 参数校验 | 缺少 `url` | `bad_args` |
+| 参数校验 | 未知参数 | `bad_args` |
+| 参数校验 | 非 http(s) URL | `bad_args` |
+| 错误处理 | 未知下载 id | `failed` |
+| 取消 | 限速下载中取消 | 进度停在 7%，`job: cancelled`，列出 `.part` 与 `.ytdl` 残留文件 |
+| 持久化 | 重启应用后查询历史 | 两条 Action 下载记录仍在 |
+
+## 3. 三轮端到端测试
+
+同一安装包连续三轮，每轮从清空应用数据开始，独立生成截图与
+`summary-run<N>.json`。全部通过，未重试、未跳过：
+
+| 轮次 | 结束时间（+08） | core | actions | n01 | extras | online | 合计 |
+|---|---|---|---|---|---|---|---|
+| 1 | 22:20:38 | 7/7 | 10/10 | 2/2 | 6/6 | 1/1 | 26/26 |
+| 2 | 22:22:51 | 7/7 | 10/10 | 2/2 | 6/6 | 1/1 | 26/26 |
+| 3 | 22:25:03 | 7/7 | 10/10 | 2/2 | 6/6 | 1/1 | 26/26 |
+
+汇总：78 passed，0 failed，0 blocked；`e2e/vm/desktop-vm.mjs` 退出码 0。
+在线媒体 `Big_Buck_Bunny_360_10s_1MB.mp4` 三轮均真实下载成功（991,017
+字节，sha256 `77145c94…dfeb32016`），未标记 BLOCKED。
+
+关键实测值（三轮一致）：
+
+- F02：11 个进度采样，0→100%，输出 970,621 字节，ffprobe 640×360。
+- F04：MP4 预览（应用内转 WebM）、WebM、MP3 三条历史均在应用内播放，
+  `currentTime` 前进约 1.9 秒。
+- N01：下载到 41.3% 时中断，应用重启后显示 `Interrupted`，恢复后完成一次，
+  输出 970,621 字节，历史只有一条记录。
+- N02：标签写入、按标签筛选、重启后标签仍在。
+- N03：正常文件校验通过；修改文件与删除文件均被识别。
+- N04：CSV 实际写入 `/home/tester/ytdlp-history.csv`，2 行数据，UTF-8 BOM，
+  CRLF 行尾。
+
+## 4. 评分对应
+
+| 评分项 | 分值 | 状态 | 依据 |
+|---|---|---|---|
+| 基础迁移：完整打包、独立运行、功能完整 | 20 | PASS | CI 产物安装后经系统入口启动；F01–F04 三轮全部通过 |
+| 总管操作：语义化界面 | 10 | PASS | 全部操作按角色与名称完成，无坐标定位 |
+| 总管调用：官方 Actions | 15 | PASS | 4 个 Action 覆盖 F01–F04；33 次分发全部经 system-agent 审批；参数校验、进度、取消、持久化均有实测 |
+| 新增功能 N01–N04 | 20 | PASS | 每项 5 分，均在三轮内独立验证 |
+| 合计（本地自测） | 65 | — | 官方评分以主办方结果为准 |
+
+## 5. 证据索引
+
+持久化副本位于 `docs/evidence/final-2026-12-05/`，共 67 个文件；`evidence.sha256`
+记录每个文件的校验值。
+
+| 文件 | 内容 |
+|---|---|
+| `summary.json` | 三轮汇总：78 passed / 0 failed / 0 blocked |
+| `summary-run1.json` … `summary-run3.json` | 每轮逐项结果与实测值 |
+| `run.log` | 完整运行日志：产物校验、包清单、宿主环境、安装、会话重启、逐项 PASS |
+| `package.sha256` | 解压产物的 13 文件清单 |
+| `environment-host.txt` | 宿主 OS、kernel、QEMU、镜像与 disk.base 校验值、acdev 版本 |
+| `guest-environment.txt` | 客户机 uname、OS、acdevd/acdes 版本、安装目录清单、下载文件校验与 ffprobe |
+| `agent-audit.log` | system-agent 的 `app.operate` 请求与审批记录 |
+| `guest-run.mp4` | 客户机桌面全程录像（492 秒，3,910,435 字节） |
+| `run1-*.png` … `run3-*.png` | 每轮 20 张关键界面截图：F01、F02、F04×3、Actions×4、N01×3、N02×2、N03×2、N04、online、重启 |
+
+GitHub Actions artifact 保留 30 天。过期后可按 run 47521918243 从同一提交
+重新构建，并用 `package.sha256` 校验产物一致。
+
+## 6. 未验证与阻塞
+
+- 无阻塞项：全部核心功能、总管操作、总管调用与新增功能均已在本记录中
+  实际执行。
+- 官方 `acdev test --vm` 在本机仍不可用（停在 `acdevd connect`），验收使用
+  独立的 VNC 登录适配层；两者分开报告。
+- 官方评分尚未公布，本记录的 65/65 是本地自测结论。
+- `docs/evidence/actions-2026-12-03.md` 等历史记录中的 BLOCKED 结论针对
+  acdevd 调试接口，已被本记录的会话路由结果取代；历史文件保持原样。
+
+## 7. 版本状态
+
+`CHANGELOG.md` 保持 Unreleased，未创建 Tag 或 Release。v1.0.0 的正式发版
+申请在本记录对应的安装与验收通过后单独提交。

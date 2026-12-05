@@ -1,0 +1,67 @@
+== uname ==
+Linux dopame 7.3.5-1-ackernel #1 SMP PREEMPT_RT Sat, 21 Nov 2026 06:27:44 +0000 x86_64 GNU/Linux
+== os ==
+NAME="Dopame"
+PRETTY_NAME="Dopame"
+ID=cachyos
+== acdevd ==
+acdevd 0.5.0
+== acdes ==
+acdes 0.2.1-ces.7 (contract level 1)
+== package dir ==
+总计 8
+drwxr-xr-x 4 tester tester   22 12月 5日 22:18 .
+drwxr-xr-x 3 root   root      5 12月 5日 22:18 ..
+drwxr-xr-x 3 tester tester    3 12月 5日 22:18 backend
+-rw-r--r-- 1 tester tester 6831 12月 5日 22:18 package.json
+drwxr-xr-x 4 tester tester   38 12月 5日 22:18 web
+== data dir ==
+总计 8
+drwxr-xr-x 4 tester tester  35 12月 5日 22:25 .
+drwxr-xr-x 4 tester tester  36 12月 5日 22:24 ..
+drwxr-xr-x 2 tester tester   0 12月 5日 22:24 cache
+drwxr-xr-x 2 tester tester  65 12月 5日 22:25 downloads
+-rw-r--r-- 1 tester tester 494 12月 5日 22:25 history.json
+-rw-r--r-- 1 tester tester 778 12月 5日 22:25 jobs.json
+== processes ==
+383 /usr/lib/acdes/system-agent keep
+384 /usr/lib/acdes/system-agent exec
+403 /usr/lib/acdes/system-agent serve
+415 /usr/lib/acdes/proxy
+419 /usr/local/bin/acdevd serve
+46712 /bin/sh /usr/bin/acdes
+46737 /usr/lib/acdes/acdes
+46778 /usr/lib/acdes/acdes runtime desktop
+46780 /usr/lib/acdes/ime
+46781 /usr/lib/acdes/acdes runtime service assistant
+46785 /usr/lib/acdes/acdes runtime service desk
+46787 /usr/lib/acdes/acdes runtime service store
+46788 /usr/lib/acdes/acdes runtime service npu
+47156 /usr/bin/xdg-dbus-proxy --fd=110 unix:path=/run/user/1001/bus /run/user/1001/acdes-dbus/backend:wallpaper-acompositor-1-46737-10/bus --filter --broadcast=org.freedesktop.portal.Desktop=org.freedesktop.portal.Settings.SettingChanged@/org/freedesktop/portal/desktop --call=org.freedesktop.portal.Desktop=org.freedesktop.portal.Settings.Read@/org/freedesktop/portal/desktop --call=org.freedesktop.portal.Desktop=org.freedesktop.portal.Settings.ReadAll@/org/freedesktop/portal/desktop --call=org.freedesktop.portal.Desktop=org.freedesktop.portal.Settings.ReadOne@/org/freedesktop/portal/desktop --talk=org.fcitx.Fcitx5 unix:path=/run/dbus/system_bus_socket /run/user/1001/acdes-dbus/backend:wallpaper-acompositor-1-46737-10/system_bus --filter
+47157 /usr/lib/acdes/acdes run start --profile - --ready-fd 111
+47167 /usr/bin/bwrap --die-with-parent --new-session --unshare-user --unshare-pid --unshare-ipc --unshare-uts --unshare-cgroup --cap-drop ALL --unshare-net --clearenv --proc /proc --dev /dev --tmpfs /tmp --ro-bind /usr /usr --ro-bind /etc /etc --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/bin /bin --symlink usr/bin /sbin --tmpfs /home/tester --tmpfs /run --dir /run/acde --ro-bind-try /nix/store /nix/store --ro-bind-try /run/current-system /run/current-system --ro-bind-try /run/opengl-driver /run/opengl-driver --ro-bind-try /run/acdes-proxy /run/acde/proxy --dev-bind /dev/dri/renderD128 /dev/dri/renderD128 --dev-bind-try /dev/udmabuf /dev/udmabuf --ro-bind-try /sys/dev/char /sys/dev/char --ro-bind-try /sys/devices /sys/devices --bind /home/tester/.cache/acde/gpu /home/tester/.cache/acde/gpu --bind /home/tester/.cache/acde/apps/backend:wallpaper-acompositor-1 /home/tester/.cache/acde/apps/backend:wallpaper-acompositor-1 --bind /home/tester/.local/share/acde/apps/backend:wallpaper-acompositor-1 /home/tester/.local/share/acde/apps/backend:wallpaper-acompositor-1 --ro-bind /usr/share/acde/packages/dopame/dist/wallpaper /usr/share/acde/packages/dopame/dist/wallpaper --ro-bind /sys/firmware/qemu_fw_cfg/by_name/opt/acdev/key/raw /sys/firmware/qemu_fw_cfg/by_name/opt/acdev/key/raw --bind /run/user/1001/acdes-dbus/backend:wallpaper-acompositor-1-46737-10/bus /run/acde/bus --bind /run/user/1001/acdes-dbus/backend:wallpaper-acompositor-1-46737-10/system_bus /run/acde/system_bus --setenv ACDE_BACKEND drm --setenv ACDE_DEV guest --setenv ACDE_DEV_GUEST 1 --setenv ACDE_GPU_CACHE_DIR /home/tester/.cache/acde/gpu --setenv ACDE_MANAGER_FD 108 --setenv ACDE_RENDER cpu --setenv ACDE_UNUSABLE /run/user/1001/acde/unusable --setenv ACDE_WALLPAPER acompositor-1 --setenv ACDE_WEB_POLL 1 --setenv ACDE_X11_DISPLAY :0 --setenv DBUS_SESSION_BUS_ADDRESS unix:path=/run/acde/bus --setenv DBUS_SYSTEM_BUS_ADDRESS unix:path=/run/acde/system_bus --setenv LANG zh_CN.UTF-8 --setenv LOGNAME tester --setenv MESA_SHADER_CACHE_DIR /home/tester/.cache/acde/gpu/mesa --setenv NODEVICE_SELECT 1 --setenv PATH /usr/local/sbin:/usr/local/bin:/usr/bin --setenv TERM linux --setenv USER tester --setenv WAYLAND_SOCKET 106 --setenv XCURSOR_SIZE 24 --setenv XCURSOR_THEME Dopame-cursors --setenv XDG_CACHE_HOME /home/tester/.cache/acde/apps/backend:wallpaper-acompositor-1 --setenv XDG_CURRENT_DESKTOP acde --setenv XDG_RUNTIME_DIR /run/acde --setenv XDG_SESSION_TYPE wayland --setenv HOME /home/tester --setenv TMPDIR /tmp --setenv ACDE_FD_WAYLAND 106 --setenv ACDE_FD_MANAGER 108 --setenv HTTP_PROXY http://127.0.0.1:3128 --setenv http_proxy http://127.0.0.1:3128 --setenv HTTPS_PROXY http://127.0.0.1:3128 --setenv https_proxy http://127.0.0.1:3128 --setenv ALL_PROXY socks5h://127.0.0.1:3128 --setenv all_proxy socks5h://127.0.0.1:3128 --setenv NO_PROXY 127.0.0.1,localhost,::1 --setenv no_proxy 127.0.0.1,localhost,::1 --setenv NODE_USE_ENV_PROXY 1 --chdir /usr/share/acde/packages/dopame/dist/wallpaper --seccomp 8 --json-status-fd 10 -- /usr/lib/acdes/acdes run forward 3128=/run/acde/proxy/proxy.sock -- /usr/lib/acdes/acdes runtime app backend:wallpaper-acompositor-1
+47169 /usr/bin/bwrap --die-with-parent --new-session --unshare-user --unshare-pid --unshare-ipc --unshare-uts --unshare-cgroup --cap-drop ALL --unshare-net --clearenv --proc /proc --dev /dev --tmpfs /tmp --ro-bind /usr /usr --ro-bind /etc /etc --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/bin /bin --symlink usr/bin /sbin --tmpfs /home/tester --tmpfs /run --dir /run/acde --ro-bind-try /nix/store /nix/store --ro-bind-try /run/current-system /run/current-system --ro-bind-try /run/opengl-driver /run/opengl-driver --ro-bind-try /run/acdes-proxy /run/acde/proxy --dev-bind /dev/dri/renderD128 /dev/dri/renderD128 --dev-bind-try /dev/udmabuf /dev/udmabuf --ro-bind-try /sys/dev/char /sys/dev/char --ro-bind-try /sys/devices /sys/devices --bind /home/tester/.cache/acde/gpu /home/tester/.cache/acde/gpu --bind /home/tester/.cache/acde/apps/backend:wallpaper-acompositor-1 /home/tester/.cache/acde/apps/backend:wallpaper-acompositor-1 --bind /home/tester/.local/share/acde/apps/backend:wallpaper-acompositor-1 /home/tester/.local/share/acde/apps/backend:wallpaper-acompositor-1 --ro-bind /usr/share/acde/packages/dopame/dist/wallpaper /usr/share/acde/packages/dopame/dist/wallpaper --ro-bind /sys/firmware/qemu_fw_cfg/by_name/opt/acdev/key/raw /sys/firmware/qemu_fw_cfg/by_name/opt/acdev/key/raw --bind /run/user/1001/acdes-dbus/backend:wallpaper-acompositor-1-46737-10/bus /run/acde/bus --bind /run/user/1001/acdes-dbus/backend:wallpaper-acompositor-1-46737-10/system_bus /run/acde/system_bus --setenv ACDE_BACKEND drm --setenv ACDE_DEV guest --setenv ACDE_DEV_GUEST 1 --setenv ACDE_GPU_CACHE_DIR /home/tester/.cache/acde/gpu --setenv ACDE_MANAGER_FD 108 --setenv ACDE_RENDER cpu --setenv ACDE_UNUSABLE /run/user/1001/acde/unusable --setenv ACDE_WALLPAPER acompositor-1 --setenv ACDE_WEB_POLL 1 --setenv ACDE_X11_DISPLAY :0 --setenv DBUS_SESSION_BUS_ADDRESS unix:path=/run/acde/bus --setenv DBUS_SYSTEM_BUS_ADDRESS unix:path=/run/acde/system_bus --setenv LANG zh_CN.UTF-8 --setenv LOGNAME tester --setenv MESA_SHADER_CACHE_DIR /home/tester/.cache/acde/gpu/mesa --setenv NODEVICE_SELECT 1 --setenv PATH /usr/local/sbin:/usr/local/bin:/usr/bin --setenv TERM linux --setenv USER tester --setenv WAYLAND_SOCKET 106 --setenv XCURSOR_SIZE 24 --setenv XCURSOR_THEME Dopame-cursors --setenv XDG_CACHE_HOME /home/tester/.cache/acde/apps/backend:wallpaper-acompositor-1 --setenv XDG_CURRENT_DESKTOP acde --setenv XDG_RUNTIME_DIR /run/acde --setenv XDG_SESSION_TYPE wayland --setenv HOME /home/tester --setenv TMPDIR /tmp --setenv ACDE_FD_WAYLAND 106 --setenv ACDE_FD_MANAGER 108 --setenv HTTP_PROXY http://127.0.0.1:3128 --setenv http_proxy http://127.0.0.1:3128 --setenv HTTPS_PROXY http://127.0.0.1:3128 --setenv https_proxy http://127.0.0.1:3128 --setenv ALL_PROXY socks5h://127.0.0.1:3128 --setenv all_proxy socks5h://127.0.0.1:3128 --setenv NO_PROXY 127.0.0.1,localhost,::1 --setenv no_proxy 127.0.0.1,localhost,::1 --setenv NODE_USE_ENV_PROXY 1 --chdir /usr/share/acde/packages/dopame/dist/wallpaper --seccomp 8 --json-status-fd 10 -- /usr/lib/acdes/acdes run forward 3128=/run/acde/proxy/proxy.sock -- /usr/lib/acdes/acdes runtime app backend:wallpaper-acompositor-1
+47172 /usr/lib/acdes/acdes runtime app backend:wallpaper-acompositor-1
+47177 /usr/lib/acdes/acdes run forward 3128=/run/acde/proxy/proxy.sock -- /usr/lib/acdes/acdes runtime app backend:wallpaper-acompositor-1
+== package manifest ==
+cd7990fc8f54bf9232f1412c430a1ccdb3ac27165316254a150f319f20ca708b  ./backend/src/acde-listen.js
+5a065fe7d8eab2a582f428e11c2ea63aaf70607a54f69cfd5c711b5c53d91b32  ./backend/src/package.json
+b18f10dc15c9c91e49e80636a87ebf76be46828bdb209d1711d6e769cdde51eb  ./backend/src/server.js
+67d18f9fae9ab209c46d5e3bb6c0c6abb150a577d152ce1b220796bf714c4788  ./package.json
+8cb743b0dcd5f1d970b7a30d38dd266102675fd6ec4b979ef3df055bb2faa7ee  ./web/bin/ffmpeg
+5d3447ca8036a76cc8ce1f967cda85f5fd86b66251160abba587fee7eaa41ed2  ./web/bin/ffprobe
+4a280806f0666559931e2b66e40421179081ef571b9ea202555dbfec5326cbce  ./web/bin/SOURCES.md
+249ddb058234276bc449b9cd9492aad9f133bda5923c61a9e39983ae114ef17d  ./web/bin/yt-dlp
+f4b4e092e5f3dc25cc9e8acabf300d8ccf8579673596d9ebd465b47d00baa229  ./web/chunk-t6r3r1n8.js
+3bb43dc82c5fbf318daa191918fe51be798bb4e3a2fcd5311ab27530938b0eaa  ./web/index.html
+da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768  ./web/licenses/ffmpeg-LICENSE.txt
+7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c  ./web/licenses/yt-dlp-LICENSE.txt
+510233b06ab5222b087d3384ac82ee3f369fde9991fb71e08175d88b72383584  ./web/licenses/yt-dlp-THIRD_PARTY_LICENSES.txt
+== downloads ==
+Big_Buck_Bunny_360_10s_1MB [Big_Buck_Bunny_360_10s_1MB] [mp4].mp4 991017
+77145c94c11f3754207499158df22406e1fe7635553c1c86dc5e881dfeb32016  Big_Buck_Bunny_360_10s_1MB [Big_Buck_Bunny_360_10s_1MB] [mp4].mp4
+codec_name=h264
+width=640
+height=360
+format_name=mov,mp4,m4a,3gp,3g2,mj2
+duration=10.000000
