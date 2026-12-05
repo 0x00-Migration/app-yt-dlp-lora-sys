@@ -92,5 +92,7 @@ acdev test: 17 tests in 6 files: 17 passed, 0 failed, 1 not run (skipped, todo, 
 
 - 官方 `acdev test --vm` 仍受 issue #1 阻塞；桌面验收使用独立的 VNC 登录适配层，两者分开报告。
 - 2026-12-03 复测：acdev 0.1.3 与 1.2.3 在隔离 `HOME` 下均可干净安装；0.1.3 仍不提供 `acdev action` 与 `acde.action` 测试接口，因此 CI 固定版本升至 1.2.3。此前记录的上游安装缺陷（0x00-Migration/enroll#161）不再复现。
-- Actions 调用在 acdev 1.2.3 的 dev 运行时验证；客户机运行时（acdevd 0.5.0）不提供 `action` 操作，客户机内调用为 BLOCKED。
+- Actions 调用在 acdev 1.2.3 的 dev 运行时验证；客户机内调用于 2026-12-05 通过
+  桌面会话的官方分发路径完成，见 `docs/final-acceptance.md`。当时记录的
+  BLOCKED 只针对 acdevd 0.5.0 调试接口。
 - 本记录不代替官方比赛评分。

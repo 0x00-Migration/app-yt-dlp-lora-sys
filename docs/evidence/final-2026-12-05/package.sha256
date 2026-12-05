@@ -1,0 +1,13 @@
+cd7990fc8f54bf9232f1412c430a1ccdb3ac27165316254a150f319f20ca708b  ./backend/src/acde-listen.js
+5a065fe7d8eab2a582f428e11c2ea63aaf70607a54f69cfd5c711b5c53d91b32  ./backend/src/package.json
+b18f10dc15c9c91e49e80636a87ebf76be46828bdb209d1711d6e769cdde51eb  ./backend/src/server.js
+67d18f9fae9ab209c46d5e3bb6c0c6abb150a577d152ce1b220796bf714c4788  ./package.json
+8cb743b0dcd5f1d970b7a30d38dd266102675fd6ec4b979ef3df055bb2faa7ee  ./web/bin/ffmpeg
+5d3447ca8036a76cc8ce1f967cda85f5fd86b66251160abba587fee7eaa41ed2  ./web/bin/ffprobe
+4a280806f0666559931e2b66e40421179081ef571b9ea202555dbfec5326cbce  ./web/bin/SOURCES.md
+249ddb058234276bc449b9cd9492aad9f133bda5923c61a9e39983ae114ef17d  ./web/bin/yt-dlp
+f4b4e092e5f3dc25cc9e8acabf300d8ccf8579673596d9ebd465b47d00baa229  ./web/chunk-t6r3r1n8.js
+3bb43dc82c5fbf318daa191918fe51be798bb4e3a2fcd5311ab27530938b0eaa  ./web/index.html
+da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768  ./web/licenses/ffmpeg-LICENSE.txt
+7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c  ./web/licenses/yt-dlp-LICENSE.txt
+510233b06ab5222b087d3384ac82ee3f369fde9991fb71e08175d88b72383584  ./web/licenses/yt-dlp-THIRD_PARTY_LICENSES.txt

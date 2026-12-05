@@ -24,6 +24,8 @@
 - N01 任务持久化与恢复：下载任务原子写入 `jobs.json`，单任务排队；应用退出时运行中的任务记为 `interrupted` 并保留进度，重启后可在 `Tasks` 区域 `Resume`，沿用同一任务记录从 `.part` 续传。
 - N01 清理：终态任务保留最多 7 天且最多 50 条，未完成任务不清理，清理不删除媒体文件；仅 `interrupted` 任务可恢复，重复恢复返回 409。
 - N01 自动化：`e2e/jobs.e2e.ts`、`tests/jobs.test.js`，以及真实客户机回归 `e2e/vm/desktop-vm.mjs --only n01`。
+- 最终验收记录：`docs/final-acceptance.md` 对应 65 分目标逐项记录；证据（三轮 summary、日志、截图、录像、审计）保存在 `docs/evidence/final-2026-12-05/`。
+- 客户机 Actions 官方分发验收：`acdev action --session vm` 经桌面会话与 `system-agent` 调用四个 Action，33 次请求全部批准并记录审计；参数校验、进度、取消与重启持久化均有实测。
 
 ### Changed
 
@@ -35,6 +37,7 @@
 
 - v0.1.0 在 Dopame OS 客户机内打开下载文件时交给占位“浏览器”应用、无法播放的问题。
 - 运行时未发出响应流结束信号时，页面、Actions 与 CSV 导出按 `Content-Length` 结束读取，加载、下载状态与导出不再卡住。
+- 桌面 E2E 安装前清理客户机暂存目录，避免旧构建残留文件混入验收安装目录。
 
 ## [0.1.0] - 2026-12-02
 

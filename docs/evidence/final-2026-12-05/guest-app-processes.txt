@@ -1,0 +1,10 @@
+== capture 2026-12-05T22:49:58+08:00 ==
+launch: runuser -u tester -- env XDG_RUNTIME_DIR=/run/user/1001 WAYLAND_DISPLAY=wayland-0 acdes open --app ytdlp /home/tester
+ps -o pid=,user=,args= -p 383,403,419,46737,46778,60043,60063
+    383 acdes-k+ /usr/lib/acdes/system-agent keep
+    403 acdes-a+ /usr/lib/acdes/system-agent serve
+    419 root     /usr/local/bin/acdevd serve
+  46737 tester   /usr/lib/acdes/acdes
+  46778 tester   /usr/lib/acdes/acdes runtime desktop
+  60043 tester   /usr/lib/acdes/acdes runtime app ytdlp
+  60063 tester   /usr/bin/bun --preload /home/tester/.local/share/acde/packages/ytdlp/backend/src/acde-listen.js /home/tester/.local/share/acde/packages/ytdlp/backend/src/server.js
