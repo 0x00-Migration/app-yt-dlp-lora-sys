@@ -16,7 +16,9 @@ const HEADER = ['id', 'title', 'mode', 'file', 'size', 'sha256', 'tags', 'create
 
 // A small RFC 4180 reader, independent of the exporter, so the test checks the
 // bytes rather than the code that wrote them.
-function parseCsv(text: string): string[][] {
+function parseCsv(input: string): string[][] {
+  // A UTF-8 BOM is a byte-order mark, not part of the first field.
+  const text = input.replace(/^﻿/, '')
   const rows: string[][] = []
   let row: string[] = []
   let field = ''
