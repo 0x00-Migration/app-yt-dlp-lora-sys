@@ -47,7 +47,8 @@ acdev action ytdlp open_download   '{"id":"<jobId>"}' --session vm
 
 `--session vm` 让 CLI 把请求交给客户机中已登录桌面会话的管理器，而不是
 直接调用 acdevd 的调试接口。返回值包含 `ok`、真实结果与 `untrusted: true`
-标记；三轮测试共 33 次调用，全部返回 `ok: true`。
+标记。三轮测试共 33 次分发，全部经 system-agent 审批；正常请求返回真实
+结果，非法请求按规范返回 `bad_args` 或 `failed`。
 
 ### 2.2 为什么不再使用 acdevd 调试接口
 
