@@ -22,7 +22,8 @@
 | 客户机运行时 | Dopame Linux 7.3.5-1-ackernel，acdevd 0.5.0，acdes 0.2.1-ces.7 |
 | 安装路径 | `/home/tester/.local/share/acde/packages/ytdlp` |
 | 数据目录 | `/home/tester/.local/share/acde/apps/ytdlp` |
-| 启动方式 | 结束桌面会话后重新登录，通过 `acdes open --app ytdlp` 从系统应用入口启动 |
+| 启动方式 | 结束并重新启动桌面会话后，通过 `acdes open --app ytdlp` 从系统应用入口启动，不使用 `acdev dev` 热加载 |
+| 运行进程 | `acdes runtime app ytdlp` 与 `bun --preload …/acde-listen.js …/server.js`；包目录以只读方式挂载，数据目录单独绑定 |
 | 测试工具 | `e2e/vm/desktop-vm.mjs`，三轮，`--record` |
 
 安装包完整性按文件校验：宿主解压产物与客户机安装目录都是 13 个文件，
@@ -142,7 +143,7 @@ BLOCKED。该结论只对调试接口成立，不代表客户机无法分发 Act
 
 ## 5. 证据索引
 
-持久化副本位于 `docs/evidence/final-2026-12-05/`，共 67 个文件；`evidence.sha256`
+持久化副本位于 `docs/evidence/final-2026-12-05/`，共 68 个文件；`evidence.sha256`
 记录每个文件的校验值。
 
 | 文件 | 内容 |
@@ -153,6 +154,7 @@ BLOCKED。该结论只对调试接口成立，不代表客户机无法分发 Act
 | `package.sha256` | 解压产物的 13 文件清单 |
 | `environment-host.txt` | 宿主 OS、kernel、QEMU、镜像与 disk.base 校验值、acdev 版本 |
 | `guest-environment.txt` | 客户机 uname、OS、acdevd/acdes 版本、安装目录清单、下载文件校验与 ffprobe |
+| `guest-app-processes.txt` | 应用启动命令与运行进程（应用运行时、Bun 后端、system-agent、acdevd） |
 | `agent-audit.log` | system-agent 的 `app.operate` 请求与审批记录 |
 | `guest-run.mp4` | 客户机桌面全程录像（492 秒，3,910,435 字节） |
 | `run1-*.png` … `run3-*.png` | 每轮 20 张关键界面截图：F01、F02、F04×3、Actions×4、N01×3、N02×2、N03×2、N04、online、重启 |
