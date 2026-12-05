@@ -1,0 +1,74 @@
+acdev test: 6 files, 4 at a time
+acdev test: e2e/desktop.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/desktop.e2e.ts:
+(skip) desktop: inspect, download video, download MP3, open from history
+
+ 0 pass
+ 1 skip
+ 0 fail
+Ran 1 test across 1 file. [43.00ms]
+acdev test: e2e/minimal.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/minimal.e2e.ts:
+(pass) inspect, download video, download MP3, keep both files [6257.19ms]
+
+ 1 pass
+ 0 fail
+ 9 expect() calls
+Ran 1 test across 1 file. [6.30s]
+acdev test: e2e/actions.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/actions.e2e.ts:
+(pass) inspect_media returns the title and formats of a real URL [2985.15ms]
+(pass) inspect_media rejects a non-http URL [1639.83ms]
+(pass) download_audio makes a real MP3 and open_download plays it [2454.87ms]
+(pass) download_media reports progress and finishes a video file [2437.86ms]
+(pass) a cancelled download_media call stops the job [1550.29ms]
+
+ 5 pass
+ 0 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [11.11s]
+acdev test: e2e/player.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/player.e2e.ts:
+(pass) F04: plays a downloaded WebM without conversion [5794.32ms]
+(pass) F04: converts a downloaded MP4 and plays it [4836.75ms]
+(pass) F04: plays a downloaded MP3 [4605.59ms]
+
+ 3 pass
+ 0 fail
+ 21 expect() calls
+Ran 3 tests across 1 file. [15.27s]
+acdev test: e2e/formats.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/formats.e2e.ts:
+(pass) F01/F02: lists every rendition and downloads a non-default one [5472.13ms]
+(pass) F02: reports progress values between 0 and 100 [7544.43ms]
+(pass) ignores a second start request while a download is pending [7478.21ms]
+
+ 3 pass
+ 0 fail
+ 52 expect() calls
+Ran 3 tests across 1 file. [20.54s]
+acdev test: e2e/semantics.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/semantics.e2e.ts:
+(pass) F01: a steward lists a title and formats by role and name [2807.23ms]
+(pass) F02: a steward selects a non-default format and downloads it [4277.09ms]
+(pass) F02: a steward sees live progress on a throttled download [41028.33ms]
+(pass) F03/F04: a steward downloads an MP3 and plays it from the history [5319.80ms]
+(pass) F04: a steward opens a downloaded MP4 and plays the preview [5573.88ms]
+
+ 5 pass
+ 0 fail
+ 17 expect() calls
+Ran 5 tests across 1 file. [59.05s]
+acdev test: 17 tests in 6 files: 17 passed, 0 failed, 1 not run (skipped, todo, or not matched by -t)

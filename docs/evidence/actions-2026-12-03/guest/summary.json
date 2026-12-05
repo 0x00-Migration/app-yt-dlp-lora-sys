@@ -1,0 +1,103 @@
+{
+  "summary": {
+    "install": "package:/home/lora/work/app-yt-dlp-lora-sys/.acde",
+    "at": "2026-12-03T13:17:45.243Z",
+    "runs": 1,
+    "passed": 7,
+    "failed": 0,
+    "failures": []
+  },
+  "all": [
+    {
+      "run": 1,
+      "results": [
+        {
+          "name": "F01 formats",
+          "ok": true,
+          "value": {
+            "title": "master",
+            "options": [
+              "3000 · mp4 · 720p",
+              "900 · mp4 · 360p"
+            ]
+          }
+        },
+        {
+          "name": "F02 progress and video",
+          "ok": true,
+          "value": {
+            "percents": [
+              0,
+              5,
+              6.2,
+              32,
+              41.3,
+              40.1,
+              52.1,
+              68.9,
+              81.6,
+              91,
+              100
+            ],
+            "file": "master [master] [900].mp4",
+            "size": 970621,
+            "res": "640x360"
+          }
+        },
+        {
+          "name": "F02b webm download",
+          "ok": true,
+          "value": {
+            "file": "sample [sample] [webm].webm",
+            "size": 526598
+          }
+        },
+        {
+          "name": "F03 mp3",
+          "ok": true,
+          "value": {
+            "file": "sample [sample] [audio].mp3",
+            "size": 54621,
+            "format": "mp3"
+          }
+        },
+        {
+          "name": "F04 mp4 preview",
+          "ok": true,
+          "value": {
+            "entry": "masterVideo · 947.9 KiB · 2026/12/3 21:17:21Open",
+            "seconds": [
+              0.2986666666666667,
+              2.2400000000000024
+            ],
+            "buttons": "Close Pause preview"
+          }
+        },
+        {
+          "name": "F04 webm direct",
+          "ok": true,
+          "value": {
+            "entry": "sampleVideo · 514.3 KiB · 2026/12/3 21:17:25Open",
+            "seconds": [
+              0.4266666666666666,
+              2.3466666666666685
+            ],
+            "buttons": "Close Pause preview"
+          }
+        },
+        {
+          "name": "F04 mp3 direct",
+          "ok": true,
+          "value": {
+            "entry": "sampleMP3 · 53.3 KiB · 2026/12/3 21:17:26Open",
+            "seconds": [
+              0.448,
+              2.3466666666666667
+            ],
+            "buttons": "Close Pause preview"
+          }
+        }
+      ]
+    }
+  ]
+}

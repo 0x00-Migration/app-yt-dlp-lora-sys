@@ -1,0 +1,36 @@
+=== acdev --version ===
+1.2.3
+sdk 1.2.3 (contract level 1)
+acdev 1.2.3 (contract level 1): /tmp/acdev-123/prefix/versions/1.2.3/libexec/acdev
+=== acdev doctor ===
+ok     acdev: 1.2.3 on Bun 1.4.4 (/tmp/acdev-123/prefix/versions/1.2.3)
+ok     PATH: acdev on PATH is this one (/tmp/acdev-123/prefix/bin/acdev)
+ok     Bun and Node.js: Bun 1.4+ at /home/lora/.bun/bin/bun; Node.js 22.3+ at /home/lora/.local/share/node/default/bin/node
+ok     runtime: acdev 1.2.3 (contract level 1) at /tmp/acdev-123/prefix/versions/1.2.3/libexec/acdev (installed next to acdev)
+ok     contract level: level 1 on both sides (acdev runtime 1.2.3, SDK 1.2.3)
+warn   display: neither WAYLAND_DISPLAY nor DISPLAY is set, so acdev app and acdev desktop cannot open a host window here: they would try to start a session on the screen (DRM) instead
+       fix: run acdev dev --headless, or run it inside a graphical session
+ok     gpu: NVIDIA RTX PRO 5000 Blackwell (Vulkan, discrete GPU, driver NVIDIA 595.99.02): drew a test frame in 267 ms
+ok     acdev dev sessions: none running
+warn   project: app-yt-dlp-lora-sys: package.json: @acde/api is https://pkgs.dopame.ai/acdev/1.2.3/acde-api-1.2.3.tar.gz, but this acdev keeps the SDK in the project (file:./.acde-sdk): run acdev sdk update
+       fix: run acdev sdk update
+ok     platform: linux (session, desktop, standalone) has every required capability
+ok     dependencies: installed with bun (runs on Bun 1.4+), @acde/api 1.2.3
+warn   agent skill: the acdev skill is not installed for any coding agent
+       fix: acdev skills install
+acdev doctor: no errors, 3 warnings
+doctor exit=0
+=== acdev check --platform linux ===
+warning: package.json: @acde/api is https://pkgs.dopame.ai/acdev/1.2.3/acde-api-1.2.3.tar.gz, but this acdev keeps the SDK in the project (file:./.acde-sdk): run acdev sdk update
+ok: app-yt-dlp-lora-sys, app (acde.config.jsonc)
+ok: linux (session, desktop, standalone): every required capability is there
+check exit=0
+=== acdev build ===
+acdev: built app ytdlp into .acde (115 ms)
+build exit=0
+总计 24
+drwxrwxr-x  4 lora lora 4096 12月  3 21:45 .
+drwxr-xr-x 12 lora lora 4096 12月  3 21:45 ..
+drwxrwxr-x  3 lora lora 4096 12月  3 21:45 backend
+-rw-rw-r--  1 lora lora 6831 12月  3 21:45 package.json
+drwxr-xr-x  4 lora lora 4096 12月  3 21:45 web

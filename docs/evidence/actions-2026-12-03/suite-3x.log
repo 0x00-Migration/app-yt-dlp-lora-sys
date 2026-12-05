@@ -1,0 +1,186 @@
+=== run 1 ===
+acdev test: 5 files, 4 at a time
+acdev test: e2e/desktop.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/desktop.e2e.ts:
+(skip) desktop: inspect, download video, download MP3, open from history
+
+ 0 pass
+ 1 skip
+ 0 fail
+Ran 1 test across 1 file. [131.00ms]
+acdev test: e2e/minimal.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/minimal.e2e.ts:
+(pass) inspect, download video, download MP3, keep both files [5714.13ms]
+
+ 1 pass
+ 0 fail
+ 9 expect() calls
+Ran 1 test across 1 file. [5.84s]
+acdev test: e2e/actions.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/actions.e2e.ts:
+(pass) inspect_media returns the title and formats of a real URL [2679.18ms]
+(pass) inspect_media rejects a non-http URL [1633.82ms]
+(pass) download_audio makes a real MP3 and open_download plays it [2473.26ms]
+(pass) download_media reports progress and finishes a video file [2450.45ms]
+(pass) a cancelled download_media call stops the job [1644.84ms]
+
+ 5 pass
+ 0 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [11.37s]
+acdev test: e2e/player.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/player.e2e.ts:
+(pass) F04: plays a downloaded WebM without conversion [5366.97ms]
+(pass) F04: converts a downloaded MP4 and plays it [4842.36ms]
+(pass) F04: plays a downloaded MP3 [4653.73ms]
+
+ 3 pass
+ 0 fail
+ 21 expect() calls
+Ran 3 tests across 1 file. [15.16s]
+acdev test: e2e/formats.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/formats.e2e.ts:
+(pass) F01/F02: lists every rendition and downloads a non-default one [5122.39ms]
+(pass) F02: reports progress values between 0 and 100 [7448.16ms]
+(pass) ignores a second start request while a download is pending [7488.77ms]
+
+ 3 pass
+ 0 fail
+ 51 expect() calls
+Ran 3 tests across 1 file. [20.54s]
+acdev test: 12 tests in 5 files: 12 passed, 0 failed, 1 not run (skipped, todo, or not matched by -t)
+exit=0
+=== run 2 ===
+acdev test: 5 files, 4 at a time
+acdev test: e2e/desktop.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/desktop.e2e.ts:
+(skip) desktop: inspect, download video, download MP3, open from history
+
+ 0 pass
+ 1 skip
+ 0 fail
+Ran 1 test across 1 file. [40.00ms]
+acdev test: e2e/minimal.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/minimal.e2e.ts:
+(pass) inspect, download video, download MP3, keep both files [6190.19ms]
+
+ 1 pass
+ 0 fail
+ 9 expect() calls
+Ran 1 test across 1 file. [6.23s]
+acdev test: e2e/actions.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/actions.e2e.ts:
+(pass) inspect_media returns the title and formats of a real URL [2884.54ms]
+(pass) inspect_media rejects a non-http URL [1638.43ms]
+(pass) download_audio makes a real MP3 and open_download plays it [2478.94ms]
+(pass) download_media reports progress and finishes a video file [2446.09ms]
+(pass) a cancelled download_media call stops the job [1649.94ms]
+
+ 5 pass
+ 0 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [11.14s]
+acdev test: e2e/player.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/player.e2e.ts:
+(pass) F04: plays a downloaded WebM without conversion [5944.14ms]
+(pass) F04: converts a downloaded MP4 and plays it [4787.98ms]
+(pass) F04: plays a downloaded MP3 [4671.99ms]
+
+ 3 pass
+ 0 fail
+ 21 expect() calls
+Ran 3 tests across 1 file. [15.44s]
+acdev test: e2e/formats.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/formats.e2e.ts:
+(pass) F01/F02: lists every rendition and downloads a non-default one [5285.83ms]
+(pass) F02: reports progress values between 0 and 100 [7615.40ms]
+(pass) ignores a second start request while a download is pending [7413.29ms]
+
+ 3 pass
+ 0 fail
+ 52 expect() calls
+Ran 3 tests across 1 file. [20.35s]
+acdev test: 12 tests in 5 files: 12 passed, 0 failed, 1 not run (skipped, todo, or not matched by -t)
+exit=0
+=== run 3 ===
+acdev test: 5 files, 4 at a time
+acdev test: e2e/desktop.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/desktop.e2e.ts:
+(skip) desktop: inspect, download video, download MP3, open from history
+
+ 0 pass
+ 1 skip
+ 0 fail
+Ran 1 test across 1 file. [46.00ms]
+acdev test: e2e/minimal.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/minimal.e2e.ts:
+(pass) inspect, download video, download MP3, keep both files [6072.41ms]
+
+ 1 pass
+ 0 fail
+ 9 expect() calls
+Ran 1 test across 1 file. [6.11s]
+acdev test: e2e/actions.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/actions.e2e.ts:
+(pass) inspect_media returns the title and formats of a real URL [2886.92ms]
+(pass) inspect_media rejects a non-http URL [1635.89ms]
+(pass) download_audio makes a real MP3 and open_download plays it [2480.36ms]
+(pass) download_media reports progress and finishes a video file [2443.13ms]
+(pass) a cancelled download_media call stops the job [1649.36ms]
+
+ 5 pass
+ 0 fail
+ 16 expect() calls
+Ran 5 tests across 1 file. [11.13s]
+acdev test: e2e/player.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/player.e2e.ts:
+(pass) F04: plays a downloaded WebM without conversion [5849.54ms]
+(pass) F04: converts a downloaded MP4 and plays it [4881.99ms]
+(pass) F04: plays a downloaded MP3 [4575.92ms]
+
+ 3 pass
+ 0 fail
+ 21 expect() calls
+Ran 3 tests across 1 file. [15.34s]
+acdev test: e2e/formats.e2e.ts
+bun test v1.4.4 (38afee6c8)
+
+e2e/formats.e2e.ts:
+(pass) F01/F02: lists every rendition and downloads a non-default one [5408.99ms]
+(pass) F02: reports progress values between 0 and 100 [7530.98ms]
+(pass) ignores a second start request while a download is pending [7458.10ms]
+
+ 3 pass
+ 0 fail
+ 51 expect() calls
+Ran 3 tests across 1 file. [20.44s]
+acdev test: 12 tests in 5 files: 12 passed, 0 failed, 1 not run (skipped, todo, or not matched by -t)
+exit=0

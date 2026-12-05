@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { afterAll, expect, test } from 'acdev/test'
 import { root, serveSample } from './media'
+import { readJson } from './page'
 
 const { port, close } = await serveSample()
 const mediaUrl = `http://127.0.0.1:${port}/sample.mp4`
@@ -16,7 +17,7 @@ test('inspect, download video, download MP3, keep both files', async ({ app }) =
     ok: boolean
     binaries: { ytdlp: { version: string }; ffmpeg: { version: string }; ffprobe: { version: string } }
     dirs: { downloads: string }
-  }>(`fetch('/api/health').then((response) => response.json())`)
+  }>(readJson('/api/health'))
   expect(health.ok).toBe(true)
   expect(health.binaries.ytdlp.version).toContain('2026.11.23')
   expect(health.binaries.ffmpeg.version).toContain('ffmpeg version')

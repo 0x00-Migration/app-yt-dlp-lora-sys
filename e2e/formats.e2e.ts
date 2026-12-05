@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { afterAll, expect, test, type AppWindow } from 'acdev/test'
 import { ensureHls, ensureLongSample, hlsRoot, longSample, root, serveMedia } from './media'
+import { readJson } from './page'
 
 const hls = await serveMedia(hlsRoot, { hostname: '0.0.0.0' })
 const slow = await serveMedia(join(root, '.acde', 'test-media'), {
@@ -51,9 +52,7 @@ test('F01/F02: lists every rendition and downloads a non-default one', { timeout
   await page.getByRole('button', { name: 'Download video' }).click()
   await expect(page.locator('#message')).toHaveText(/^Saved .*\.mp4/, { timeout: 90_000 })
 
-  const health = await page.evaluate<{ dirs: { downloads: string } }>(
-    `fetch('/api/health').then((response) => response.json())`,
-  )
+  const health = await page.evaluate<{ dirs: { downloads: string } }>(readJson('/api/health'))
   const files = readdirSync(health.dirs.downloads).filter((name) => name.endsWith('.mp4'))
   expect(files).toHaveLength(1)
   const probe = spawnSync(
@@ -116,9 +115,7 @@ test('ignores a second start request while a download is pending', { timeout: 12
   })()`)
   await expect(page.locator('#message')).toHaveText(/^Saved /, { timeout: 90_000 })
 
-  const history = await page.evaluate<{ entries: unknown[] }>(
-    `fetch('/api/history').then((response) => response.json())`,
-  )
+  const history = await page.evaluate<{ entries: unknown[] }>(readJson('/api/history'))
   expect(history.entries).toHaveLength(1)
 })
 

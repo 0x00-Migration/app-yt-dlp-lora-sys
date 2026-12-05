@@ -23,5 +23,110 @@
   // requests: the private requests the app accepts (another app calls open('my-app', { kind: '<name>' }));
   // schemes: the URL schemes whose links it opens (lower case, without the colon).
   "requests": [],
-  "schemes": []
+  "schemes": [],
+  // actions: operations the system operator and agents can call. Each handler is
+  // registered in src/frontend/actions.js with actions.handle(name, handler) and
+  // calls the same backend API as the window UI.
+  "actions": [
+    {
+      "name": "inspect_media",
+      "description": "Read the title and the downloadable formats of an http(s) media page URL. Returns the media info with its formats; formatId values from it can be passed to download_media.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string", "description": "The http(s) URL of a media page" }
+        },
+        "required": ["url"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "webpageUrl": { "type": "string" },
+          "formats": { "type": "array", "items": { "type": "object" } }
+        },
+        "required": ["title", "formats"]
+      },
+      "annotations": { "readOnly": true, "toolRisk": "readOnly" }
+    },
+    {
+      "name": "download_media",
+      "description": "Download the video from an http(s) media page URL, or one format chosen by formatId from inspect_media. Reports download progress and can be cancelled. Returns the finished file path and size.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string", "description": "The http(s) URL of a media page" },
+          "formatId": { "type": "string", "description": "A formatId from inspect_media; the best format when omitted" },
+          "mergeAudio": { "type": "boolean", "description": "Merge a separate audio stream into the chosen format" },
+          "title": { "type": "string", "description": "Title to store in the download history" }
+        },
+        "required": ["url"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "jobId": { "type": "string" },
+          "title": { "type": "string" },
+          "mode": { "type": "string" },
+          "file": { "type": "string" },
+          "size": { "type": "number" }
+        },
+        "required": ["jobId", "file", "size"]
+      },
+      "annotations": { "destructive": false, "toolRisk": "risky" },
+      "longRunning": true
+    },
+    {
+      "name": "download_audio",
+      "description": "Download only the audio from an http(s) media page URL and convert it to MP3. Reports download progress and can be cancelled. Returns the finished MP3 path and size.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string", "description": "The http(s) URL of a media page" },
+          "title": { "type": "string", "description": "Title to store in the download history" }
+        },
+        "required": ["url"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "jobId": { "type": "string" },
+          "title": { "type": "string" },
+          "mode": { "type": "string" },
+          "file": { "type": "string" },
+          "size": { "type": "number" }
+        },
+        "required": ["jobId", "file", "size"]
+      },
+      "annotations": { "destructive": false, "toolRisk": "risky" },
+      "longRunning": true
+    },
+    {
+      "name": "open_download",
+      "description": "Open a finished download from the download history in the app player. Returns the playback URL and the stored file path. Get the id from the download output or from the history.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "The id of a download history entry" }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string" },
+          "url": { "type": "string" },
+          "name": { "type": "string" },
+          "file": { "type": "string" },
+          "preview": { "type": "boolean" }
+        },
+        "required": ["kind", "url", "file"]
+      },
+      "annotations": { "destructive": false, "toolRisk": "risky" }
+    }
+  ]
 }

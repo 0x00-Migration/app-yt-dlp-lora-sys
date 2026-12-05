@@ -1,0 +1,3 @@
+warning: package.json: @acde/api is https://pkgs.dopame.ai/acdev/1.2.3/acde-api-1.2.3.tar.gz, but this acdev keeps the SDK in the project (file:./.acde-sdk): run acdev sdk update
+ok: app-yt-dlp-lora-sys, app (acde.config.jsonc)
+ok: linux (session, desktop, standalone): every required capability is there

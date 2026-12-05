@@ -1,0 +1,6 @@
+=== guest session action attempt ===
+acdev: 1.2.3
+command: acdev action ytdlp inspect_media '{"url":"http://10.0.2.2:8099/sample.mp4"}' --session vm
+acdev: no op action in a single-app session
+exit=1
+guest runtime: acdevd 0.5.0 (from e2e/vm harness)

@@ -1,0 +1,31 @@
+install=package:/home/lora/work/app-yt-dlp-lora-sys/.acde runs=1 media=http://10.0.2.2:8099 slow=http://10.0.2.2:8100 evidence=/tmp/vm-e2e-actions/evidence
+vm: already running
+login: tester session present
+package: pushing /home/lora/work/app-yt-dlp-lora-sys/.acde
+总计 236832
+-rwxr-xr-x 1 tester tester 142358800 12月 3日 21:16 ffmpeg
+-rwxr-xr-x 1 tester tester 142133456 12月 3日 21:16 ffprobe
+-rwxr-xr-x 1 tester tester       946 12月 3日 21:16 SOURCES.md
+-rwxr-xr-x 1 tester tester  41184064 12月 3日 21:16 yt-dlp
+session: terminating 32
+login: greeter over VNC
+login: tester session present
+
+=== run 1/1 ===
+run 1: reset app data and relaunch
+  webs: ["desktop  desktop  -      0       Dopame","ytdlp#1  app      ytdlp  1       yt-dlp","locked: no"]
+run 1: window w4278190080
+run 1: F01 formats
+  PASS F01 formats ({"title":"master","options":["3000 · mp4 · 720p","900 · mp4 · 360p"]})
+run 1: F02 download
+  PASS F02 (percents 0,5,6.2,32,41.3,40.1,52.1,68.9,81.6,91,100; master [master] [900].mp4 970621 B; 640x360)
+run 1: F02b webm download
+  PASS F02b (sample [sample] [webm].webm 526598 B)
+run 1: F03 mp3
+  PASS F03 (sample [sample] [audio].mp3 54621 B)
+run 1: history ["sampleMP3 · 53.3 KiB · 2026/12/3 21:17:26Open","sampleVideo · 514.3 KiB · 2026/12/3 21:17:25Open","masterVideo · 947.9 KiB · 2026/12/3 21:17:21Open"]
+  PASS F04 mp4 preview (video 0.30->2.24s; buttons: Close Pause preview)
+  PASS F04 webm direct (video 0.43->2.35s; buttons: Close Pause preview)
+  PASS F04 mp3 direct (audio 0.45->2.35s; buttons: Close Pause preview)
+
+summary: 7 passed, 0 failed -> /tmp/vm-e2e-actions/evidence/summary.json
