@@ -403,8 +403,12 @@ function historyEntries() {
 }
 
 async function openHistory(index, win) {
-  const item = one(`#history li:nth-child(${index}) button`, { win })
-  act(item.ref, 'click')
+  // A row has three buttons; the first is Edit tags. Pick Open by its
+  // accessible name so the player dialog opens, not the tags dialog.
+  const buttons = query(`#history li:nth-child(${index}) button`, { win })
+  const open = buttons.find((b) => !b.hidden && /^Open\b/.test(b.name))
+  if (!open) throw new Error(`no Open button in history row ${index}: ${buttons.map((b) => b.name).join(', ')}`)
+  act(open.ref, 'click')
   await waitFor(() => one('dialog button', { win }) && true, { label: 'player dialog', timeout: 90_000 })
 }
 
