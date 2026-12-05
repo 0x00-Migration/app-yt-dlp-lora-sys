@@ -62,7 +62,13 @@ export function publicJob(job) {
 export function readHistory() {
   try {
     const parsed = JSON.parse(readFileSync(historyFile(), 'utf8'))
-    return Array.isArray(parsed) ? parsed : []
+    if (!Array.isArray(parsed)) return []
+    // Entries written before N02 have no tags; the array is added on read so
+    // every caller sees the same shape.
+    return parsed.map((entry) => ({
+      ...entry,
+      tags: Array.isArray(entry.tags) ? entry.tags.filter((tag) => typeof tag === 'string') : [],
+    }))
   } catch {
     return []
   }

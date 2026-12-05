@@ -18,6 +18,13 @@ const progressText = document.querySelector('#progress-text')
 const cancelButton = document.querySelector('#cancel')
 const historyEl = document.querySelector('#history')
 const historyEmpty = document.querySelector('#history-empty')
+const historyFilter = document.querySelector('#history-filter')
+const tagsDialog = document.querySelector('#tags-dialog')
+const tagsForm = document.querySelector('#tags-form')
+const tagsInput = document.querySelector('#tags-input')
+const tagsStatus = document.querySelector('#tags-status')
+const tagsSave = document.querySelector('#tags-save')
+const tagsCancel = document.querySelector('#tags-cancel')
 const playerDialog = document.querySelector('#player-dialog')
 const playerTitle = document.querySelector('#player-title')
 const playerStatus = document.querySelector('#player-status')
@@ -34,6 +41,9 @@ let activeJob = null
 let starting = false
 let currentPlayer = null
 let playerToken = 0
+let currentTag = ''
+let editingEntry = null
+let historyToken = 0
 
 function say(text, isError = false) {
   messageEl.textContent = text
@@ -283,10 +293,47 @@ async function verifyHistory(entry, statusEl, button) {
   }
 }
 
+// The filter offers every tag in the history, not only the tags of the
+// entries currently shown, so choosing a tag never empties the list by itself.
+function renderTagOptions(entries) {
+  const tags = [...new Set(entries.flatMap((entry) => entry.tags))].sort((a, b) => a.localeCompare(b))
+  if (currentTag && !tags.includes(currentTag)) currentTag = ''
+  historyFilter.replaceChildren()
+  const all = document.createElement('option')
+  all.value = ''
+  all.textContent = 'All tags'
+  historyFilter.append(all)
+  for (const tag of tags) {
+    const option = document.createElement('option')
+    option.value = tag
+    option.textContent = tag
+    historyFilter.append(option)
+  }
+  historyFilter.value = currentTag
+}
+
+function openTags(entry) {
+  editingEntry = entry
+  tagsInput.value = entry.tags.join(', ')
+  tagsStatus.textContent = ''
+  tagsStatus.dataset.error = 'false'
+  tagsDialog.showModal()
+  tagsInput.focus()
+  tagsInput.select()
+}
+
 async function loadHistory() {
+  const token = ++historyToken
   try {
-    const { entries } = await api('/api/history')
+    const { entries: all } = await api('/api/history')
+    if (token !== historyToken) return
+    renderTagOptions(all)
+    const entries = currentTag
+      ? (await api(`/api/history?tag=${encodeURIComponent(currentTag)}`)).entries
+      : all
+    if (token !== historyToken) return
     historyEl.replaceChildren()
+    historyEmpty.textContent = currentTag ? 'No downloads with this tag.' : 'No downloads yet.'
     historyEmpty.hidden = entries.length > 0
     for (const entry of entries) {
       const item = document.createElement('li')
@@ -303,6 +350,17 @@ async function loadHistory() {
         new Date(entry.finishedAt).toLocaleString(),
       ].join(' · ')
       text.append(title, meta)
+      if (entry.tags.length) {
+        const tags = document.createElement('div')
+        tags.className = 'history-tags'
+        for (const tag of entry.tags) {
+          const chip = document.createElement('span')
+          chip.className = 'history-tag'
+          chip.textContent = tag
+          tags.append(chip)
+        }
+        text.append(tags)
+      }
       if (entry.sha256) {
         const hash = document.createElement('p')
         hash.className = 'history-hash'
@@ -316,6 +374,11 @@ async function loadHistory() {
 
       const actions = document.createElement('div')
       actions.className = 'history-actions'
+      const editTags = document.createElement('button')
+      editTags.type = 'button'
+      editTags.textContent = 'Edit tags'
+      editTags.setAttribute('aria-label', `Edit tags for ${entry.title}`)
+      editTags.addEventListener('click', () => openTags(entry))
       const verify = document.createElement('button')
       verify.type = 'button'
       verify.textContent = 'Verify'
@@ -326,12 +389,12 @@ async function loadHistory() {
       open.textContent = 'Open'
       open.setAttribute('aria-label', `Open ${entry.title}`)
       open.addEventListener('click', () => openEntry(entry))
-      actions.append(verify, open)
+      actions.append(editTags, verify, open)
       item.append(text, actions)
       historyEl.append(item)
     }
   } catch (error) {
-    say(error.message, true)
+    if (token === historyToken) say(error.message, true)
   }
 }
 
@@ -463,6 +526,45 @@ playerClose.addEventListener('click', () => playerDialog.close())
 playerDialog.addEventListener('close', () => {
   playerToken += 1
   resetPlayer()
+})
+
+historyFilter.addEventListener('change', () => {
+  currentTag = historyFilter.value
+  loadHistory()
+})
+
+tagsForm.addEventListener('submit', async (event) => {
+  event.preventDefault()
+  if (!editingEntry) return
+  // The editor splits on either comma and drops empty pieces, so trailing
+  // commas and a blank field (which clears all tags) both work.
+  const tags = tagsInput.value
+    .split(/[,，]/)
+    .map((tag) => tag.trim())
+    .filter(Boolean)
+  tagsSave.disabled = true
+  tagsStatus.textContent = 'Saving…'
+  tagsStatus.dataset.error = 'false'
+  try {
+    await api(`/api/history/${encodeURIComponent(editingEntry.id)}/tags`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ tags }),
+    })
+    tagsDialog.close()
+    say('Tags saved')
+    await loadHistory()
+  } catch (error) {
+    tagsStatus.textContent = error.message
+    tagsStatus.dataset.error = 'true'
+  } finally {
+    tagsSave.disabled = false
+  }
+})
+
+tagsCancel.addEventListener('click', () => tagsDialog.close())
+tagsDialog.addEventListener('close', () => {
+  editingEntry = null
 })
 
 loadHealth()
