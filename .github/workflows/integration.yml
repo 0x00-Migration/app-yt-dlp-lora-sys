@@ -58,6 +58,9 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
+      - name: Run unit tests
+        run: bun test tests
+
       - name: Fetch runtime binaries
         run: sh scripts/fetch-binaries.sh
 

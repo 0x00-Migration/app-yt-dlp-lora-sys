@@ -52,6 +52,7 @@ export function publicJob(job) {
     progress: job.progress,
     file: job.file,
     size: job.size,
+    sha256: job.sha256 ?? null,
     error: job.error,
     createdAt: job.createdAt,
     finishedAt: job.finishedAt,
@@ -67,11 +68,27 @@ export function readHistory() {
   }
 }
 
-export function addHistory(entry) {
-  const list = readHistory()
-  list.unshift(entry)
+function writeHistory(list) {
   const file = historyFile()
-  const temp = `${file}.tmp`
+  // A unique temporary name keeps two writers from overwriting each other's
+  // half-written file before the rename.
+  const temp = `${file}.${randomUUID()}.tmp`
   writeFileSync(temp, JSON.stringify(list.slice(0, HISTORY_LIMIT), null, 2))
   renameSync(temp, file)
+}
+
+export function addHistory(entry) {
+  // One job makes one history entry even if a resumed job finishes twice.
+  const list = readHistory().filter((item) => item.id !== entry.id)
+  list.unshift(entry)
+  writeHistory(list)
+}
+
+export function updateHistory(id, patch) {
+  const list = readHistory()
+  const index = list.findIndex((item) => item.id === id)
+  if (index === -1) return null
+  list[index] = { ...list[index], ...patch }
+  writeHistory(list)
+  return list[index]
 }

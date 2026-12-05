@@ -62,7 +62,14 @@ async function waitForJob(jobId, mode, call) {
       report(call, 1, progressText({ percent: 100 }, mode))
       return {
         ok: true,
-        output: { jobId: job.id, title: job.title, mode: job.mode, file: job.file, size: job.size },
+        output: {
+          jobId: job.id,
+          title: job.title,
+          mode: job.mode,
+          file: job.file,
+          size: job.size,
+          sha256: job.sha256 ?? null,
+        },
       }
     }
     if (job.status === 'error') return error('failed', job.error || 'The download failed.')
@@ -148,7 +155,14 @@ function openDownload(openEntry) {
     if (!result) return error('failed', 'The file could not be opened.')
     return {
       ok: true,
-      output: { kind: result.kind, url: result.url, name: result.name, file: result.file, preview: result.preview },
+      output: {
+        kind: result.kind,
+        url: result.url,
+        name: result.name,
+        file: result.file,
+        preview: result.preview,
+        sha256: result.sha256 ?? null,
+      },
     }
   }
 }
