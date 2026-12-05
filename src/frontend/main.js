@@ -242,6 +242,47 @@ cancelButton.addEventListener('click', async () => {
   }
 })
 
+function shortHash(hash) {
+  return typeof hash === 'string' && hash.length > 12 ? `${hash.slice(0, 12)}…` : hash
+}
+
+// The recorded value is never replaced by a mismatch; only a missing baseline
+// writes one, so a changed file stays visible as changed.
+async function verifyHistory(entry, statusEl, button) {
+  button.disabled = true
+  statusEl.textContent = 'Checking…'
+  statusEl.dataset.state = 'checking'
+  try {
+    const result = await api(`/api/history/${encodeURIComponent(entry.id)}/verify`, { method: 'POST' })
+    if (result.status === 'baseline') {
+      statusEl.textContent = `Baseline recorded: ${shortHash(result.sha256)}`
+      statusEl.dataset.state = 'match'
+      say('SHA-256 baseline recorded')
+      await loadHistory()
+      return
+    }
+    statusEl.textContent = `Matched ${shortHash(result.sha256)}`
+    statusEl.dataset.state = 'match'
+  } catch (error) {
+    const data = error.data
+    if (data?.status === 'changed') {
+      statusEl.textContent = `Changed: recorded ${shortHash(data.expected)}, file ${shortHash(data.actual)}`
+      statusEl.dataset.state = 'changed'
+    } else if (data?.status === 'missing') {
+      statusEl.textContent = 'File missing'
+      statusEl.dataset.state = 'error'
+    } else if (data?.status === 'unreadable') {
+      statusEl.textContent = `Cannot read file: ${data.error}`
+      statusEl.dataset.state = 'error'
+    } else {
+      statusEl.textContent = error.message
+      statusEl.dataset.state = 'error'
+    }
+  } finally {
+    button.disabled = false
+  }
+}
+
 async function loadHistory() {
   try {
     const { entries } = await api('/api/history')
@@ -250,6 +291,7 @@ async function loadHistory() {
     for (const entry of entries) {
       const item = document.createElement('li')
       const text = document.createElement('div')
+      text.className = 'history-text'
       const title = document.createElement('p')
       title.className = 'history-title'
       title.textContent = entry.title
@@ -261,12 +303,31 @@ async function loadHistory() {
         new Date(entry.finishedAt).toLocaleString(),
       ].join(' · ')
       text.append(title, meta)
+      if (entry.sha256) {
+        const hash = document.createElement('p')
+        hash.className = 'history-hash'
+        hash.textContent = `SHA-256 ${shortHash(entry.sha256)}`
+        text.append(hash)
+      }
+      const verifyStatus = document.createElement('p')
+      verifyStatus.className = 'history-verify'
+      verifyStatus.setAttribute('role', 'status')
+      text.append(verifyStatus)
+
+      const actions = document.createElement('div')
+      actions.className = 'history-actions'
+      const verify = document.createElement('button')
+      verify.type = 'button'
+      verify.textContent = 'Verify'
+      verify.setAttribute('aria-label', `Verify ${entry.title}`)
+      verify.addEventListener('click', () => verifyHistory(entry, verifyStatus, verify))
       const open = document.createElement('button')
       open.type = 'button'
       open.textContent = 'Open'
       open.setAttribute('aria-label', `Open ${entry.title}`)
       open.addEventListener('click', () => openEntry(entry))
-      item.append(text, open)
+      actions.append(verify, open)
+      item.append(text, actions)
       historyEl.append(item)
     }
   } catch (error) {

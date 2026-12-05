@@ -40,6 +40,13 @@ export async function api(path, options) {
   } catch {
     data = { error: `HTTP ${response.status}` }
   }
-  if (!response.ok) throw new Error(data?.error ?? `HTTP ${response.status}`)
+  if (!response.ok) {
+    // Verify answers with details on 409, 404 and 500; keep them on the error
+    // so the page can show both hashes or the missing-file reason.
+    const error = new Error(data?.error ?? data?.status ?? `HTTP ${response.status}`)
+    error.status = response.status
+    error.data = data
+    throw error
+  }
   return data
 }

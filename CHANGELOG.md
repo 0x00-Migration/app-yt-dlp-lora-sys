@@ -15,6 +15,8 @@
 - Actions 自动化测试：`e2e/actions.e2e.ts` 覆盖真实解析、参数拒绝、MP3 下载与打开、进度与取消。
 - 总管语义操作自动化：`e2e/semantics.e2e.ts` 仅用角色、名称和状态覆盖 F01–F04。
 - 交付文档：根目录 `LICENSE`、`THIRD_PARTY_NOTICES.md` 与 `README.md` 基础结构。
+- N03 完整性校验：下载完成后记录文件 SHA-256；历史条目可重新校验，区分一致、内容修改、文件缺失、读取失败与首次建立基准值；Actions 输出包含 `sha256`。
+- N03 自动化：`e2e/integrity.e2e.ts` 与 `tests/integrity.test.js`；CI 在 `acdev test` 前运行 `bun test tests`。
 
 ### Changed
 

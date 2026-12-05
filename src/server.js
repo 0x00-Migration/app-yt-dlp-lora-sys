@@ -2,6 +2,7 @@ import { readdirSync, realpathSync, statSync } from 'node:fs'
 import { basename, extname, join, sep } from 'node:path'
 import { binaries, run } from './backend/engine/binaries.js'
 import { inspect, startDownload } from './backend/engine/ytdlp.js'
+import { hashFile, verifyEntry } from './backend/integrity.js'
 import { cacheDir, dataDir, downloadsDir } from './backend/paths.js'
 import { killPreviews, playbackKind, preparePlayback } from './backend/playback.js'
 import {
@@ -92,6 +93,42 @@ function newestDownload(since) {
   return best
 }
 
+// Hashing runs after the file is complete. A hash failure does not fail the
+// download; the history entry stays without a baseline and verify reports the
+// unreadable file.
+async function finishDownload(job, found) {
+  if (job.status === 'cancelled') return
+  try {
+    job.file = found.file
+    job.size = statSync(found.file).size
+    let sha256 = null
+    try {
+      sha256 = await hashFile(found.file)
+    } catch {
+      sha256 = null
+    }
+    if (job.status === 'cancelled') return
+    job.sha256 = sha256
+    job.progress = { ...job.progress, percent: 100, downloaded: job.size }
+    job.status = 'done'
+    job.finishedAt = new Date().toISOString()
+    addHistory({
+      id: job.id,
+      title: job.title,
+      url: job.url,
+      mode: job.mode,
+      file: job.file,
+      size: job.size,
+      sha256,
+      finishedAt: job.finishedAt,
+    })
+  } catch (error) {
+    job.status = 'error'
+    job.error = error.message
+    job.finishedAt = new Date().toISOString()
+  }
+}
+
 function download(request) {
   return body(request).then(async (input) => {
     const url = mediaUrl(input?.url)
@@ -124,26 +161,7 @@ function download(request) {
           job.finishedAt = new Date().toISOString()
           return
         }
-        try {
-          job.file = found.file
-          job.size = statSync(found.file).size
-          job.status = 'done'
-          job.progress = { ...job.progress, percent: 100, downloaded: job.size }
-          job.finishedAt = new Date().toISOString()
-          addHistory({
-            id: job.id,
-            title: job.title,
-            url: job.url,
-            mode: job.mode,
-            file: job.file,
-            size: job.size,
-            finishedAt: job.finishedAt,
-          })
-        } catch (error) {
-          job.status = 'error'
-          job.error = error.message
-          job.finishedAt = new Date().toISOString()
-        }
+        void finishDownload(job, found)
       },
       onError(message) {
         if (job.status === 'cancelled') return
@@ -212,10 +230,24 @@ async function open(request) {
       name: basename(prepared.file),
       preview: prepared.preview,
       file,
+      sha256: typeof entry.sha256 === 'string' ? entry.sha256 : null,
     })
   } catch (error) {
     return fail(error.message, 500)
   }
+}
+
+async function verify(id) {
+  const result = await verifyEntry(id)
+  if (result.status === 'not-found') return fail('history entry not found', 404)
+  if (result.status === 'missing') return json({ ok: false, status: 'missing', error: 'file is missing' }, 404)
+  if (result.status === 'unreadable') {
+    return json({ ok: false, status: 'unreadable', error: result.error }, 500)
+  }
+  if (result.status === 'changed') {
+    return json({ ok: false, status: 'changed', expected: result.expected, actual: result.actual }, 409)
+  }
+  return json({ ok: true, status: result.status, sha256: result.sha256 })
 }
 
 async function play(request, id) {
@@ -309,6 +341,11 @@ async function route(request) {
 
   if (request.method === 'POST' && path === '/api/download') return download(request)
   if (request.method === 'POST' && path === '/api/open') return open(request)
+
+  const verifyMatch = path.match(/^\/api\/history\/([^/]+)\/verify$/)
+  if (verifyMatch && request.method === 'POST') {
+    return verify(decodeURIComponent(verifyMatch[1]))
+  }
 
   const playMatch = path.match(/^\/api\/play\/([^/]+)$/)
   if (playMatch && (request.method === 'GET' || request.method === 'HEAD')) {

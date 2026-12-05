@@ -33,15 +33,17 @@ test('inspect_media rejects a non-http URL', async ({ acde }) => {
 test('download_audio makes a real MP3 and open_download plays it', async ({ acde, app }) => {
   const answer = await acde.action('ytdlp', 'download_audio', { url: mediaUrl })
   expect(answer).toMatchObject({ ok: true })
-  const output = (answer as { output: { jobId: string; file: string; size: number } }).output
+  const output = (answer as { output: { jobId: string; file: string; size: number; sha256: string } }).output
   expect(output.file.endsWith('.mp3')).toBe(true)
   expect(statSync(output.file).size).toBeGreaterThan(1000)
+  expect(output.sha256).toMatch(/^[0-9a-f]{64}$/)
 
   const opened = await acde.action('ytdlp', 'open_download', { id: output.jobId })
   expect(opened).toMatchObject({ ok: true })
-  const played = (opened as { output: { url: string; kind: string } }).output
+  const played = (opened as { output: { url: string; kind: string; sha256: string } }).output
   expect(played.kind).toBe('audio')
   expect(played.url).toBe(`/api/play/${output.jobId}`)
+  expect(played.sha256).toBe(output.sha256)
   await expect(app!.locator('#player-dialog')).toHaveAttribute('open', '')
 })
 
