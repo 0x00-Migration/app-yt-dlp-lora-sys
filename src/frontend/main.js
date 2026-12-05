@@ -1,4 +1,4 @@
-import { api } from './api.js'
+import { api, readBytes } from './api.js'
 import { registerActions } from './actions.js'
 
 const healthEl = document.querySelector('#health')
@@ -649,7 +649,7 @@ async function exportCsv() {
   try {
     const response = await fetch('/api/history.csv')
     if (!response.ok) throw new Error(`Export failed (HTTP ${response.status})`)
-    const bytes = new Uint8Array(await response.arrayBuffer())
+    const bytes = await readBytes(response)
     const handle = await window.showSaveFilePicker({
       suggestedName: 'ytdlp-history.csv',
       types: [{ description: 'CSV report', accept: { 'text/csv': ['.csv'] } }],

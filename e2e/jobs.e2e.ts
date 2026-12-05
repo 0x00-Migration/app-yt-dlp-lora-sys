@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { afterAll, expect, test, type AppWindow } from 'acdev/test'
 import { ensureLongSample, root, serveMedia } from './media'
+import { readJson, requestJson } from './page'
 
 const mediaRoot = join(root, '.acde', 'test-media')
 const slow = await serveMedia(mediaRoot, { bytesPerSecond: 80 * 1024 })
@@ -11,27 +12,24 @@ ensureLongSample()
 // Page.evaluate takes source text; the argument is embedded as a JSON literal.
 async function post(page: AppWindow, path: string, body: unknown = {}) {
   return page.evaluate<{ status: number; body: { job: { id: string; status: string } } }>(
-    `(async () => {
-      const response = await fetch(${JSON.stringify(path)}, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: ${JSON.stringify(JSON.stringify(body))},
-      })
-      return { status: response.status, body: await response.json() }
-    })()`,
+    requestJson(path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
   )
 }
 
 async function jobs(page: AppWindow) {
-  return page.evaluate<Array<{ id: string; status: string; title: string }>>(
-    `(async () => (await (await fetch('/api/jobs')).json()).jobs)()`,
+  const { jobs } = await page.evaluate<{ jobs: Array<{ id: string; status: string; title: string }> }>(
+    readJson('/api/jobs'),
   )
+  return jobs
 }
 
 async function historyCount(page: AppWindow) {
-  return page.evaluate<number>(
-    `(async () => (await (await fetch('/api/history')).json()).entries.length)()`,
-  )
+  const { entries } = await page.evaluate<{ entries: unknown[] }>(readJson('/api/history'))
+  return entries.length
 }
 
 test('N01: tasks queue one at a time and cancel without leaving history', { timeout: 180_000 }, async ({ app }) => {
@@ -87,10 +85,8 @@ test('N01: a failed task is not resumable', { timeout: 60_000 }, async ({ app })
   expect(started.status).toBe(202)
   await expect
     .poll(
-      () =>
-        page.evaluate<string>(
-          `(async () => (await (await fetch('/api/jobs/${started.body.job.id}')).json()).job.status)()`,
-        ),
+      async () =>
+        (await page.evaluate<{ job: { status: string } }>(readJson(`/api/jobs/${started.body.job.id}`))).job.status,
       { timeout: 30_000 },
     )
     .toBe('error')
