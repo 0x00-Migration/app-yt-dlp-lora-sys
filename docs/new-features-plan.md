@@ -1,6 +1,6 @@
 # 新增功能差异审计与实施方案
 
-状态：**已批准**。实施顺序 N03 → N02 → N04 → N01；N02 与 N03 已实施，N04、N01 待实施。
+状态：**已批准**。实施顺序 N03 → N02 → N04 → N01；N02、N03 与 N04 已实施，N01 待实施。
 本文件保留上游差异、边界、数据模型与验收条件，作为实施依据。
 
 审计对象：`upstream/yt-dlp` 固定提交
@@ -173,8 +173,9 @@
   - 以 `=`、`+`、`-`、`@`、制表符或回车开头的字段前置 `'`，防止 CSV
     公式注入；
   - `Content-Disposition: attachment; filename="ytdlp-history.csv"`。
-- 界面 `button "Export CSV"` 调用该接口并保存文件；保存方式在实现时按
-  `acde:fs` 的保存能力验证，不用 `a[download]` 假设浏览器行为。
+- 界面 `button "Export CSV"` 调用该接口，用文档中的 `showSaveFilePicker`
+  标准文件选择器保存；不使用 `a[download]` 假设浏览器行为。e2e 用
+  `chooseSaveFile` 应答系统对话框并读取实际写出的文件。
 - 导出全部历史，不应用当前标签筛选；筛选导出不在本项范围。
 
 ### 边界

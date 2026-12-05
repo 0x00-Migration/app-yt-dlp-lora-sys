@@ -126,6 +126,7 @@
       .section-head > div { display: flex; align-items: center; gap: 8px }
       .section-head label { font-size: 13px; margin-bottom: 0; white-space: nowrap }
       #history-filter { flex: 0 0 220px; max-width: 100% }
+      #export-csv { flex: 0 0 auto; color: var(--text); background: transparent; border-color: var(--line) }
       @media (max-width: 560px) {
         .section-head > div { width: 100% }
         #history-filter { flex: 1; width: auto }
@@ -219,6 +220,7 @@
           <div>
             <label for="history-filter">Filter by tag</label>
             <select id="history-filter"></select>
+            <button id="export-csv" type="button">Export CSV</button>
           </div>
         </div>
         <p id="history-empty">No downloads yet.</p>
