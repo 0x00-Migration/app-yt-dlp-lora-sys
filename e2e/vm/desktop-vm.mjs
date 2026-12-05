@@ -2,9 +2,11 @@
 // Desktop E2E for the Dopame guest, driven by acdev's semantic tools.
 //
 // `acdev test --vm` stops at its automated login (see issue #1), so this
-// adapter logs in through the real greeter over VNC, installs a GitHub Release
-// package in the guest, and drives the app with acdev inspect/query/act/eval.
-// It asserts real media files and real playback; it does not mock the app.
+// adapter logs in with `acdev vm login` and falls back to VNC on images whose
+// greeter hangs there. It installs a package in the guest and drives the app
+// with acdev inspect/query/act/eval. Actions are called through acdev action,
+// which reaches the app through the real session manager. Every check uses
+// real downloads and real media; nothing is mocked.
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -13,6 +15,11 @@ import { join, resolve } from 'node:path'
 const REPO = process.env.VM_E2E_REPO || '0x00-Migration/app-yt-dlp-lora-sys'
 const MEDIA = process.env.VM_E2E_MEDIA || 'http://10.0.2.2:8099'
 const SLOW_MEDIA = process.env.VM_E2E_SLOW_MEDIA || 'http://10.0.2.2:8100'
+// Big Buck Bunny, (c) Blender Foundation, CC-BY 3.0: an online file we may
+// download. The guest reaches it through the QEMU user network.
+const ONLINE =
+  process.env.VM_E2E_ONLINE ||
+  'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4'
 const PASSWORD = process.env.ACDEV_VM_PASSWORD || 'dopame-dev'
 const VNC = process.env.VNC_BIN || '/tmp/vncenv/bin/vncdotool'
 const FFPROBE = process.env.VM_E2E_FFPROBE || 'ffprobe'
@@ -102,16 +109,26 @@ async function vncLogin() {
   await sleep(8000)
 }
 
+async function officialLogin() {
+  log('login: acdev vm login tester')
+  const r = acdev(['vm', 'login', 'tester'], { allowFail: true, timeout: 240_000 })
+  if (r.code !== 0) log(`login: acdev vm login exited ${r.code}: ${r.out.trim().slice(-300)}`)
+  return Boolean(testerSession())
+}
+
 async function ensureLogin() {
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     if (testerSession()) {
       log('login: tester session present')
       acdev(['inspect', '--session', 'vm'], { timeout: 60_000 })
       return
     }
+    // The first login after a restart is known to be turned down; the next
+    // attempt goes in. Only images whose greeter hangs need the VNC path.
+    if (await officialLogin()) continue
     await vncLogin()
   }
-  throw new Error('login: no tester session after 3 VNC attempts')
+  throw new Error('login: no tester session after 4 attempts')
 }
 
 async function restartSession() {
@@ -249,6 +266,109 @@ function screenshot(name) {
   acdev(['screen', '--session', 'vm', '-o', file], { timeout: 60_000 })
   return file
 }
+
+// The action output is one JSON object on stdout; progress goes to stderr.
+// The agent prints the result as pretty-printed JSON, so find the first
+// balanced object in the output instead of expecting one line.
+function parseAction(text) {
+  const source = String(text || '')
+  for (let start = source.indexOf('{'); start !== -1; start = source.indexOf('{', start + 1)) {
+    let depth = 0
+    let quoted = false
+    let escaped = false
+    for (let i = start; i < source.length; i++) {
+      const ch = source[i]
+      if (quoted) {
+        if (escaped) escaped = false
+        else if (ch === '\\') escaped = true
+        else if (ch === '"') quoted = false
+      } else if (ch === '"') quoted = true
+      else if (ch === '{') depth++
+      else if (ch === '}' && --depth === 0) {
+        try {
+          return JSON.parse(source.slice(start, i + 1))
+        } catch {
+          break
+        }
+      }
+    }
+  }
+  return null
+}
+
+function percents(text) {
+  return [...String(text || '').matchAll(/(\d+(?:\.\d+)?)%/g)].map((m) => Number(m[1]))
+}
+
+// acdev action is the official agent path: the call goes through the session
+// manager, and the system agent decides whether to run it.
+function actionCall(name, input, { timeout = 300_000 } = {}) {
+  const r = spawnSync('acdev', ['action', 'ytdlp', name, JSON.stringify(input), '--session', 'vm'], {
+    encoding: 'utf8',
+    timeout,
+    env,
+  })
+  return {
+    code: r.status,
+    result: parseAction(r.stdout),
+    stdout: r.stdout || '',
+    stderr: r.stderr || '',
+    percents: percents(r.stderr),
+  }
+}
+
+function actionOk(name, input, opts) {
+  const r = actionCall(name, input, opts)
+  if (r.code !== 0 || !r.result?.ok) {
+    const detail = r.result?.error ? `${r.result.error.code}: ${r.result.error.message}` : (r.stdout + r.stderr).trim()
+    throw new Error(`${name} failed (exit ${r.code}): ${detail.slice(-500)}`)
+  }
+  return r
+}
+
+// Cancel like a person does: Ctrl-C after the download has reported progress.
+function actionCancel(name, input, { minPercent = 5, timeout = 60_000 } = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn('acdev', ['action', 'ytdlp', name, JSON.stringify(input), '--session', 'vm'], { env })
+    let stdout = ''
+    let stderr = ''
+    let sent = false
+    const send = () => {
+      if (sent) return
+      sent = true
+      child.kill('SIGINT')
+    }
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk
+    })
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk
+      if (!sent && percents(stderr).some((p) => p >= minPercent)) send()
+    })
+    const timer = setTimeout(send, timeout)
+    child.on('error', reject)
+    child.on('close', (code) => {
+      clearTimeout(timer)
+      resolve({ code, result: parseAction(stdout), stdout, stderr, percents: percents(stderr), sent })
+    })
+  })
+}
+
+function guestJson(path) {
+  const out = guestOut(`cat '${path}' 2>/dev/null || true\n`).trim()
+  try {
+    return JSON.parse(out)
+  } catch {
+    return null
+  }
+}
+
+function guestSha(name) {
+  const out = guestOut(`sha256sum '${GUEST_DATA}/downloads/${name}' 2>/dev/null || true\n`).trim()
+  const match = /^([0-9a-f]{64})\s/.exec(out)
+  return match ? match[1] : null
+}
+
 
 function closeApp() {
   const w = windows().find((x) => x.app === 'ytdlp' && /^\d{3,}$/.test(x.window))
@@ -548,7 +668,17 @@ function stopRecording(recording) {
   return out
 }
 
-async function n01Run() {
+function collector() {
+  const results = []
+  const record = (name, ok, value, error, status) => {
+    results.push(ok ? { name, ok, value } : { name, ok, status: status || 'fail', error })
+    if (ok) log(`  PASS ${name}${value ? ` (${JSON.stringify(value).slice(0, 160)})` : ''}`)
+    else log(`  ${status === 'blocked' ? 'BLOCKED' : 'FAIL'} ${name}: ${error}`)
+  }
+  return { results, record }
+}
+
+async function n01Run(runIndex = 1) {
   const results = []
   const record = (name, ok, value, error) => {
     results.push(ok ? { name, ok, value } : { name, ok, error })
@@ -577,7 +707,7 @@ async function n01Run() {
       },
       { label: 'download progress above 3%', timeout: 120_000, interval: 250 },
     )
-    screenshot('n01-downloading.png')
+    screenshot(`run${runIndex}-n01-downloading.png`)
     log(`n01: download at ${started.value}%, closing the app`)
 
     closeApp()
@@ -595,7 +725,7 @@ async function n01Run() {
     })
     assert(/^master, /.test(row.name), `unexpected task row ${row.name}`)
     const resume = one('button', { win, name: 'Resume master' })
-    screenshot('n01-interrupted.png')
+    screenshot(`run${runIndex}-n01-interrupted.png`)
     record('N01 interrupted task survives restart', true, { row: row.name, percent: started.value })
     interrupted = resume
   } catch (error) {
@@ -620,7 +750,7 @@ async function n01Run() {
     const v = (meta.streams || []).find((s) => s.codec_type === 'video')
     assert(v && v.width === 640 && v.height === 360, `probe ${probe.probe}`)
     assert(!query('button', { win }).some((b) => /^Resume /.test(b.name)), 'Resume still shown after completion')
-    screenshot('n01-resumed.png')
+    screenshot(`run${runIndex}-n01-resumed.png`)
     record('N01 resume completes once', true, { saved: text, file: files[0], size, history: entries.length })
   } catch (error) {
     record('N01 resume completes once', false, null, error.message)
@@ -629,6 +759,435 @@ async function n01Run() {
   closeApp()
   return results
 }
+
+// The four Actions run through the session manager, as the system agent calls
+// them. Each assertion reads the real job record, the real file, or the real
+// history, so a passing call cannot come from a mock.
+async function actionsRun(runIndex) {
+  const { results, record } = collector()
+  const tag = (name) => `run${runIndex}-${name}`
+  log(`run ${runIndex}: actions: reset app data and launch`)
+  let win
+  try {
+    win = await launchApp()
+  } catch (error) {
+    record('Actions app launch', false, null, error.message)
+    return results
+  }
+
+  let video = null
+  let audio = null
+
+  try {
+    const r = actionOk('inspect_media', { url: `${SLOW_MEDIA}/long/master.m3u8` })
+    const out = r.result.output || {}
+    const formats = Array.isArray(out.formats) ? out.formats : []
+    assert(out.title === 'master', `title ${out.title}`)
+    assert(formats.some((f) => /360p/.test(f.label || '')), `no 360p format in ${formats.map((f) => f.label).join(', ')}`)
+    assert(r.result.untrusted === true, 'result is not marked untrusted')
+    screenshot(tag('actions-inspect.png'))
+    record('Actions inspect_media', true, {
+      title: out.title,
+      formats: formats.length,
+      untrusted: r.result.untrusted,
+    })
+  } catch (error) {
+    record('Actions inspect_media', false, null, error.message)
+  }
+
+  try {
+    const r = actionOk('download_media', {
+      url: `${SLOW_MEDIA}/long/master.m3u8`,
+      formatId: '900',
+      title: 'action video',
+    })
+    const out = r.result.output
+    assert(out.mode === 'video', `mode ${out.mode}`)
+    const name = out.file.split('/').pop()
+    assert(name.endsWith('.mp4'), `file ${name}`)
+    const sha = guestSha(name)
+    assert(sha && sha === out.sha256, `sha ${sha} != ${out.sha256}`)
+    assert(guestFileSize(name) === out.size, `size ${guestFileSize(name)} != ${out.size}`)
+    const mid = r.percents.filter((p) => p > 0 && p < 100)
+    assert(mid.length >= 1, `no intermediate progress: ${r.percents.join(',')}`)
+    video = { id: out.jobId, name, sha256: out.sha256 }
+    screenshot(tag('actions-video.png'))
+    record('Actions download_media progress and file', true, {
+      file: name,
+      size: out.size,
+      sha256: out.sha256,
+      percents: r.percents,
+    })
+  } catch (error) {
+    record('Actions download_media progress and file', false, null, error.message)
+  }
+
+  try {
+    const r = actionOk('download_audio', { url: `${MEDIA}/sample.webm`, title: 'action audio' })
+    const out = r.result.output
+    assert(out.mode === 'audio', `mode ${out.mode}`)
+    const name = out.file.split('/').pop()
+    assert(name.endsWith('.mp3'), `file ${name}`)
+    const sha = guestSha(name)
+    assert(sha && sha === out.sha256, `sha ${sha} != ${out.sha256}`)
+    audio = { id: out.jobId, name }
+    record('Actions download_audio mp3', true, { file: name, size: out.size, sha256: out.sha256 })
+  } catch (error) {
+    record('Actions download_audio mp3', false, null, error.message)
+  }
+
+  try {
+    assert(video, 'no video download to open')
+    const r = actionOk('open_download', { id: video.id })
+    const out = r.result.output
+    assert(out.kind === 'video', `kind ${out.kind}`)
+    assert(out.url === `/api/play/${encodeURIComponent(video.id)}`, `url ${out.url}`)
+    assert(out.file.endsWith(video.name), `file ${out.file}`)
+    assert(out.sha256 === video.sha256, `sha ${out.sha256}`)
+    record('Actions open_download', true, { kind: out.kind, url: out.url, preview: out.preview, sha256: out.sha256 })
+  } catch (error) {
+    record('Actions open_download', false, null, error.message)
+  }
+
+  const expectError = (label, call, code) => {
+    try {
+      const r = call()
+      assert(r.code !== 0 && r.result && r.result.ok !== true, `${label}: call succeeded (exit ${r.code})`)
+      const got = r.result?.error?.code
+      assert(got === code, `${label}: error ${got} (${JSON.stringify(r.result)})`)
+      record(label, true, { code: got })
+    } catch (error) {
+      record(label, false, null, error.message)
+    }
+  }
+  expectError('Actions reject a missing url', () => actionCall('inspect_media', {}), 'bad_args')
+  expectError(
+    'Actions reject an unknown argument',
+    () => actionCall('inspect_media', { url: `${MEDIA}/sample.webm`, extra: true }),
+    'bad_args',
+  )
+  expectError('Actions reject a non-http url', () => actionCall('download_media', { url: 'file:///etc/passwd' }), 'bad_args')
+  expectError('Actions report an unknown download id', () => actionCall('open_download', { id: 'missing-id' }), 'failed')
+
+  try {
+    const r = await actionCancel('download_media', {
+      url: `${SLOW_MEDIA}/long/master.m3u8`,
+      formatId: '3000',
+      title: 'cancel probe',
+    })
+    assert(r.sent, 'no cancel signal was sent')
+    assert(r.result && r.result.ok !== true, `cancel call succeeded (exit ${r.code})`)
+    assert(r.result?.error?.code === 'cancelled', `error ${JSON.stringify(r.result)}`)
+    const mid = r.percents.filter((p) => p > 0 && p < 100)
+    assert(mid.length >= 1, `no progress before the cancel: ${r.percents.join(',')}`)
+    await sleep(2500)
+    const jobs = guestJson(`${GUEST_DATA}/jobs.json`) || []
+    const job = jobs.find((j) => j.title === 'cancel probe')
+    assert(job && job.status === 'cancelled', `job ${JSON.stringify(job)}`)
+    const finalName = 'master [master] [3000].mp4'
+    const parts = downloads().filter((f) => f.startsWith(finalName))
+    assert(parts.some((f) => f.endsWith('.part')), `no partial file after the cancel: ${parts.join(', ')}`)
+    assert(!parts.includes(finalName), `completed file after the cancel: ${parts.join(', ')}`)
+    const procs = guestOut(`pgrep -af 'yt-dlp' || true\npgrep -af 'ffmpeg' || true\n`).trim()
+    assert(!procs, `leftover process: ${procs}`)
+    screenshot(tag('actions-cancelled.png'))
+    record('Actions cancel stops the download', true, {
+      percents: r.percents,
+      job: job.status,
+      partial: parts,
+    })
+  } catch (error) {
+    record('Actions cancel stops the download', false, null, error.message)
+  }
+
+  try {
+    closeApp()
+    await sleep(2000)
+    win = await launchApp({ reset: false })
+    const entries = await waitFor(
+      () => {
+        const list = historyEntries()
+        return list.length >= 2 ? list : null
+      },
+      { label: 'history after restart', timeout: 60_000 },
+    )
+    assert(entries.length === 2, `history ${entries.length}`)
+    assert(entries.some((e) => /action video/.test(e)), `no action video in ${JSON.stringify(entries)}`)
+    assert(entries.some((e) => /action audio/.test(e)), `no action audio in ${JSON.stringify(entries)}`)
+    assert(!entries.some((e) => /cancel probe/.test(e)), 'the cancelled download is in history')
+    screenshot(tag('actions-history.png'))
+    record('Actions downloads persist across a restart', true, { entries })
+  } catch (error) {
+    record('Actions downloads persist across a restart', false, null, error.message)
+  }
+
+  closeApp()
+  return results
+}
+
+// N02, N03 and N04 through the real UI: tags typed into the dialog, the verify
+// button against real bytes, and the CSV written through the system save dialog.
+async function extrasRun(runIndex) {
+  const { results, record } = collector()
+  const tag = (name) => `run${runIndex}-${name}`
+  log(`run ${runIndex}: extras: reset app data and launch`)
+  let win
+  try {
+    win = await launchApp()
+  } catch (error) {
+    record('Extras app launch', false, null, error.message)
+    return results
+  }
+
+  let videoName = null
+  let mp3Name = null
+  try {
+    act(one('input', { win, name: 'Media URL' }).ref, 'settext', `${MEDIA}/sample.webm`)
+    act(one('button', { win, name: 'Inspect' }).ref, 'click')
+    await waitFor(() => evaluate(`document.querySelector('#title')?.textContent?.trim()`) === 'sample', {
+      label: 'webm inspect',
+      timeout: 120_000,
+    })
+    act(one('button', { win, name: 'Download video' }).ref, 'click')
+    let saved = /^Saved (.+) \(([^()]+)\)$/.exec(await waitSaved())
+    assert(saved, 'no Saved line for the video')
+    videoName = saved[1].split('/').pop()
+    act(one('button', { win, name: 'Download MP3' }).ref, 'click')
+    saved = /^Saved (.+) \(([^()]+)\)$/.exec(await waitSaved())
+    assert(saved, 'no Saved line for the MP3')
+    mp3Name = saved[1].split('/').pop()
+    await waitFor(() => historyEntries().length === 2, { label: 'two history rows' })
+    record('Extras prepare two downloads', true, { videoName, mp3Name })
+  } catch (error) {
+    record('Extras prepare two downloads', false, null, error.message)
+  }
+
+  const chips = (row) =>
+    evaluate(`[...document.querySelectorAll('#history li:nth-child(${row}) .history-tag')].map((x) => x.textContent)`)
+  const editTags = async (row, value) => {
+    act(one(`#history li:nth-child(${row}) button`, { win, name: 'Edit tags for sample' }).ref, 'click')
+    await waitFor(() => query('input', { win }).find((x) => x.name === 'Tags'), { label: 'tags dialog' })
+    act(one('input', { win, name: 'Tags' }).ref, 'settext', value)
+    act(one('button', { win, name: 'Save tags' }).ref, 'click')
+  }
+
+  try {
+    assert(videoName && mp3Name, 'downloads missing')
+    await editTags(2, ' 工作 , my tag , 测试 ')
+    await waitFor(() => (chips(2) || []).length === 3, { label: 'video tag chips' })
+    await editTags(1, '=1+1')
+    await waitFor(() => (chips(1) || []).length === 1, { label: 'mp3 tag chip' })
+    const hist = guestJson(`${GUEST_DATA}/history.json`) || []
+    const videoEntry = hist.find((e) => e.file.endsWith('.webm'))
+    const mp3Entry = hist.find((e) => e.file.endsWith('.mp3'))
+    assert(videoEntry && videoEntry.tags.join('|') === '工作|my tag|测试', `video tags ${JSON.stringify(videoEntry?.tags)}`)
+    assert(mp3Entry && mp3Entry.tags.join('|') === '=1+1', `mp3 tags ${JSON.stringify(mp3Entry?.tags)}`)
+    const options = query('option', { win }).map((o) => o.name)
+    assert(['工作', 'my tag', '测试', '=1+1'].every((t) => options.includes(t)), `filter options ${options.join(', ')}`)
+    screenshot(tag('n02-tags.png'))
+    record('N02 tags saved and trimmed', true, { videoTags: videoEntry.tags, mp3Tags: mp3Entry.tags })
+  } catch (error) {
+    record('N02 tags saved and trimmed', false, null, error.message)
+  }
+
+  try {
+    const filter = () => one('select', { win, name: 'Filter by tag' })
+    act(filter().ref, 'select', '工作')
+    await waitFor(
+      () => {
+        const list = historyEntries()
+        return list.length === 1 && /Video/.test(list[0])
+      },
+      { label: 'filter by 工作' },
+    )
+    act(filter().ref, 'select', '=1+1')
+    await waitFor(
+      () => {
+        const list = historyEntries()
+        return list.length === 1 && /MP3/.test(list[0])
+      },
+      { label: 'filter by =1+1' },
+    )
+    screenshot(tag('n02-filter.png'))
+    act(filter().ref, 'select', '')
+    await waitFor(() => historyEntries().length === 2, { label: 'filter cleared' })
+    record('N02 filter by tag', true, { rows: historyEntries() })
+  } catch (error) {
+    record('N02 filter by tag', false, null, error.message)
+  }
+
+  try {
+    assert(videoName, 'no video download')
+    const row = 2
+    const status = () =>
+      evaluate(`document.querySelector('#history li:nth-child(${row}) .history-verify')?.textContent?.trim() ?? ''`)
+    const verify = () =>
+      act(one(`#history li:nth-child(${row}) button`, { win, name: 'Verify sample' }).ref, 'click')
+    verify()
+    const matched = await waitFor(
+      () => {
+        const text = status()
+        return /^Matched /.test(text) ? text : null
+      },
+      { label: 'verify matched' },
+    )
+    guestOut(
+      `cp '${GUEST_DATA}/downloads/${videoName}' '${GUEST_DATA}/downloads/${videoName}.bak'\n` +
+        `printf x >> '${GUEST_DATA}/downloads/${videoName}'\n`,
+    )
+    verify()
+    const changed = await waitFor(
+      () => {
+        const text = status()
+        return /^Changed: recorded/.test(text) ? text : null
+      },
+      { label: 'verify changed' },
+    )
+    screenshot(tag('n03-changed.png'))
+    guestOut(`mv '${GUEST_DATA}/downloads/${videoName}' '${GUEST_DATA}/downloads/${videoName}.hidden'\n`)
+    verify()
+    const missing = await waitFor(
+      () => {
+        const text = status()
+        return text === 'File missing' ? text : null
+      },
+      { label: 'verify missing' },
+    )
+    screenshot(tag('n03-missing.png'))
+    guestOut(
+      `mv '${GUEST_DATA}/downloads/${videoName}.bak' '${GUEST_DATA}/downloads/${videoName}'\n` +
+        `rm -f '${GUEST_DATA}/downloads/${videoName}.hidden'\n`,
+    )
+    verify()
+    const restored = await waitFor(
+      () => {
+        const text = status()
+        return /^Matched /.test(text) ? text : null
+      },
+      { label: 'verify restored' },
+    )
+    const hist = guestJson(`${GUEST_DATA}/history.json`) || []
+    const entry = hist.find((e) => e.file.endsWith('.webm'))
+    assert(entry && entry.sha256, 'the recorded sha256 is missing')
+    record('N03 integrity detects change and loss', true, {
+      matched,
+      changed,
+      missing,
+      restored,
+      sha256: entry.sha256,
+    })
+  } catch (error) {
+    record('N03 integrity detects change and loss', false, null, error.message)
+  }
+
+  try {
+    assert(videoName && mp3Name, 'downloads missing')
+    guestOut(`rm -f /home/tester/ytdlp-history.csv\n`)
+    act(one('button', { win, name: 'Export CSV' }).ref, 'click')
+    await sleep(4000)
+    let found = null
+    for (let attempt = 0; attempt < 6 && !found; attempt++) {
+      vnc('key', 'enter')
+      await sleep(3000)
+      found = guestOut(`ls -1 /home/tester/ytdlp-history*.csv 2>/dev/null | head -1\n`).trim() || null
+    }
+    assert(found, 'no CSV file after the save dialog')
+    const local = join(WORK, `export-run${runIndex}.csv`)
+    rmSync(local, { force: true })
+    acdev(['vm', 'pull', found, local], { timeout: 120_000 })
+    const bytes = readFileSync(local)
+    assert(bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf, 'the CSV has no UTF-8 BOM')
+    const text = bytes.toString('utf8').slice(1)
+    assert(
+      text.startsWith('id,title,mode,file,size,sha256,tags,createdAt,finishedAt\r\n'),
+      `header ${JSON.stringify(text.slice(0, 80))}`,
+    )
+    assert(!/(^|[^\r])\n/.test(text), 'a line ends without CRLF')
+    const rows = text.trimEnd().split('\r\n').slice(1)
+    assert(rows.length === 2, `rows ${rows.length}`)
+    const hist = guestJson(`${GUEST_DATA}/history.json`) || []
+    for (const entry of hist) assert(rows.some((r) => r.includes(entry.sha256)), `missing sha ${entry.sha256}`)
+    assert(rows.some((r) => r.includes('工作;my tag;测试')), 'the video tags are missing')
+    assert(rows.some((r) => r.includes("'=1+1")), 'the formula tag is not neutralised')
+    screenshot(tag('n04-export.png'))
+    record('N04 CSV saved and verified', true, { file: found, rows: rows.length, bom: true, crlf: true })
+  } catch (error) {
+    record('N04 CSV saved and verified', false, null, error.message)
+  }
+
+  try {
+    closeApp()
+    await sleep(2000)
+    win = await launchApp({ reset: false })
+    await waitFor(() => historyEntries().length === 2, { label: 'history after restart' })
+    const tags = evaluate(`[...document.querySelectorAll('#history .history-tag')].map((x) => x.textContent)`)
+    assert(
+      Array.isArray(tags) && ['工作', 'my tag', '测试', '=1+1'].every((t) => tags.includes(t)),
+      `tag chips ${JSON.stringify(tags)}`,
+    )
+    const options = query('option', { win }).map((o) => o.name)
+    assert(options.includes('工作') && options.includes('=1+1'), `filter options ${options.join(', ')}`)
+    const csv = guestOut(`test -f /home/tester/ytdlp-history.csv && echo yes || echo no\n`).trim()
+    assert(csv === 'yes', 'the exported CSV is gone after the restart')
+    screenshot(tag('extras-restart.png'))
+    record('N02/N04 data survives a restart', true, { tags, options })
+  } catch (error) {
+    record('N02/N04 data survives a restart', false, null, error.message)
+  }
+
+  closeApp()
+  return results
+}
+
+// One real online file with a licence that allows download (Big Buck Bunny,
+// CC-BY 3.0). If the guest cannot reach it, the check is BLOCKED, not passed.
+async function onlineRun(runIndex) {
+  const { results, record } = collector()
+  log(`run ${runIndex}: online: reset app data and launch`)
+  try {
+    await launchApp()
+  } catch (error) {
+    record('Online app launch', false, null, error.message)
+    return results
+  }
+  try {
+    const head = guestOut(`curl -sI -m 20 '${ONLINE}' | head -1\n`).trim()
+    if (!/^HTTP\/[12](\.[01])? 200/.test(head)) {
+      record('Online licensed media', false, null, `no 200 from ${ONLINE}: ${head || '(no response)'}`, 'blocked')
+      closeApp()
+      return results
+    }
+    const inspected = actionOk('inspect_media', { url: ONLINE })
+    const info = inspected.result.output || {}
+    assert(/big.?buck.?bunny/i.test(String(info.title || '')), `title ${info.title}`)
+    const r = actionOk('download_media', { url: ONLINE, title: 'online sample' }, { timeout: 300_000 })
+    const out = r.result.output
+    const name = out.file.split('/').pop()
+    assert(name.endsWith('.mp4'), `file ${name}`)
+    assert(out.size > 100_000, `size ${out.size}`)
+    assert(guestSha(name) === out.sha256, 'sha mismatch')
+    screenshot(`run${runIndex}-online.png`)
+    record('Online licensed media', true, {
+      title: info.title,
+      file: name,
+      size: out.size,
+      sha256: out.sha256,
+      url: ONLINE,
+    })
+  } catch (error) {
+    record('Online licensed media', false, null, error.message)
+  }
+  closeApp()
+  return results
+}
+
+const SCENARIOS = [
+  ['core', oneRun],
+  ['actions', actionsRun],
+  ['n01', n01Run],
+  ['extras', extrasRun],
+  ['online', onlineRun],
+]
 
 async function main() {
   mkdirSync(WORK, { recursive: true })
@@ -648,37 +1207,48 @@ async function main() {
     log('install: skipped')
   }
 
+  const wanted = ONLY ? ONLY.split(',').map((name) => name.trim()) : null
+  const selected = wanted ? SCENARIOS.filter(([name]) => wanted.includes(name)) : SCENARIOS
+  if (!selected.length) throw new Error(`unknown --only ${ONLY}; choose ${SCENARIOS.map(([name]) => name).join(', ')}`)
+
   const recording = startRecording()
   const all = []
-  if (ONLY === 'n01') {
-    log('\n=== N01 recovery ===')
-    all.push({ run: 1, scenario: 'n01', results: await n01Run() })
-  } else {
-    for (let i = 1; i <= RUNS; i++) {
-      log(`\n=== run ${i}/${RUNS} ===`)
-      const results = await oneRun(i)
-      all.push({ run: i, results })
+  for (let run = 1; run <= RUNS; run++) {
+    log(`\n=== run ${run}/${RUNS} ===`)
+    for (const [scenario, scenarioRun] of selected) {
+      log(`\n--- ${scenario} (run ${run}) ---`)
+      all.push({ run, scenario, results: await scenarioRun(run) })
     }
+    writeFileSync(
+      join(EVIDENCE, `summary-run${run}.json`),
+      JSON.stringify({ run, at: new Date().toISOString(), scenarios: all.filter((item) => item.run === run) }, null, 2),
+    )
   }
 
   if (!KEEP_VM) closeApp()
   const video = stopRecording(recording)
   if (video) log(`recording: ${video}`)
-  const failed = all.flatMap((r) => r.results.filter((x) => !x.ok).map((x) => ({ run: r.run, ...x })))
+  const items = all.flatMap((entry) => entry.results.map((item) => ({ run: entry.run, scenario: entry.scenario, ...item })))
+  const failed = items.filter((item) => !item.ok && item.status !== 'blocked')
+  const blocked = items.filter((item) => !item.ok && item.status === 'blocked')
   const summary = {
     install: INSTALL,
     at: new Date().toISOString(),
     runs: RUNS,
-    only: ONLY,
+    scenarios: selected.map(([name]) => name),
     recording: video,
-    passed: all.flatMap((r) => r.results).filter((x) => x.ok).length,
+    passed: items.filter((item) => item.ok).length,
     failed: failed.length,
+    blocked: blocked.length,
     failures: failed,
+    blockedChecks: blocked,
   }
   writeFileSync(join(EVIDENCE, 'summary.json'), JSON.stringify({ summary, all }, null, 2))
-  log(`\nsummary: ${summary.passed} passed, ${summary.failed} failed -> ${join(EVIDENCE, 'summary.json')}`)
+  log(
+    `\nsummary: ${summary.passed} passed, ${summary.failed} failed, ${summary.blocked} blocked -> ${join(EVIDENCE, 'summary.json')}`,
+  )
   if (failed.length) {
-    for (const f of failed) log(`  run ${f.run} ${f.name}: ${f.error}`)
+    for (const f of failed) log(`  run ${f.run} ${f.scenario} ${f.name}: ${f.error}`)
     process.exitCode = 1
   }
 }
