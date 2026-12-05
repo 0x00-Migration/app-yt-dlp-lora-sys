@@ -21,3 +21,7 @@ export function cacheDir() {
 export function historyFile() {
   return join(dataDir(), 'history.json')
 }
+
+export function jobsFile() {
+  return join(dataDir(), 'jobs.json')
+}

@@ -21,6 +21,9 @@
 - N02 自动化：`e2e/tags.e2e.ts` 与 `tests/tags.test.js`。
 - N04 CSV 导出：`Export CSV` 导出全部下载历史，UTF-8 BOM、CRLF、RFC 4180 转义，并防止公式注入；空历史只导出表头。
 - N04 自动化：`e2e/export.e2e.ts` 与 `tests/csv.test.js`。
+- N01 任务持久化与恢复：下载任务原子写入 `jobs.json`，单任务排队；应用退出时运行中的任务记为 `interrupted` 并保留进度，重启后可在 `Tasks` 区域 `Resume`，沿用同一任务记录从 `.part` 续传。
+- N01 清理：终态任务保留最多 7 天且最多 50 条，未完成任务不清理，清理不删除媒体文件；仅 `interrupted` 任务可恢复，重复恢复返回 409。
+- N01 自动化：`e2e/jobs.e2e.ts` 与 `tests/jobs.test.js`。
 
 ### Changed
 
