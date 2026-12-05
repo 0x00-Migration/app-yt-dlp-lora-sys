@@ -73,7 +73,6 @@ test('N04: exports every field with BOM, CRLF and CSV escaping', { timeout: 180_
   const page = app!
   const title = 'A, "quoted" 标题'
   await download(acde, title)
-  await page.reload()
 
   const { entries } = await page.evaluate<{ entries: { id: string }[] }>(readJson('/api/history'))
   const id = entries[0].id

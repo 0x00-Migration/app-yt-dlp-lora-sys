@@ -2,13 +2,16 @@
 // so both follow the same response contract.
 
 // The Dopame runtime can hand the body chunks to the page but never signal the
-// end of the stream, so response.text() and response.json() can wait forever.
-// Reading the declared length ends the body at the right byte even when the
-// stream stays open. Responses without a length fall back to text().
-async function readBody(response) {
+// end of the stream, so response.text(), response.json() and
+// response.arrayBuffer() can wait forever. Reading the declared length ends
+// the body at the right byte even when the stream stays open. Responses
+// without a length fall back to the runtime's own body reader.
+export async function readBytes(response) {
   const header = response.headers.get('content-length')
   const length = header === null ? NaN : Number(header)
-  if (!response.body || !Number.isFinite(length) || length < 0) return response.text()
+  if (!response.body || !Number.isFinite(length) || length < 0) {
+    return new Uint8Array(await response.arrayBuffer())
+  }
   const reader = response.body.getReader()
   const chunks = []
   let total = 0
@@ -29,7 +32,11 @@ async function readBody(response) {
     bytes.set(chunk, offset)
     offset += chunk.length
   }
-  return new TextDecoder().decode(bytes)
+  return bytes
+}
+
+async function readBody(response) {
+  return new TextDecoder().decode(await readBytes(response))
 }
 
 export async function api(path, options) {

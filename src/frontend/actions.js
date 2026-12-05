@@ -18,6 +18,16 @@ function error(code, message) {
   return { error: { code, message } }
 }
 
+// The config marks every action schema additionalProperties: false. The agent
+// does not enforce that, so an unknown key is refused here instead of being
+// silently ignored.
+function rejectUnknown(args, allowed) {
+  for (const key of Object.keys(args)) {
+    if (!allowed.includes(key)) return error('bad_args', `Unknown argument "${key}".`)
+  }
+  return null
+}
+
 function progressText(progress, mode) {
   const label = mode === 'audio' ? 'MP3' : 'Video'
   const percent = Number(progress?.percent) || 0
@@ -82,6 +92,8 @@ async function waitForJob(jobId, mode, call) {
 function startDownload(mode) {
   return async (args, call) => {
     if (!args || typeof args !== 'object') return error('bad_args', 'Arguments must be an object.')
+    const unknown = rejectUnknown(args, mode === 'video' ? ['url', 'formatId', 'mergeAudio', 'title'] : ['url', 'title'])
+    if (unknown) return unknown
     const url = httpUrl(args.url)
     if (!url) return error('bad_args', 'url must be an http(s) URL.')
 
@@ -122,6 +134,8 @@ function startDownload(mode) {
 
 async function inspectMedia(args, call) {
   if (!args || typeof args !== 'object') return error('bad_args', 'Arguments must be an object.')
+  const unknown = rejectUnknown(args, ['url'])
+  if (unknown) return unknown
   const url = httpUrl(args.url)
   if (!url) return error('bad_args', 'url must be an http(s) URL.')
   try {
@@ -140,6 +154,8 @@ async function inspectMedia(args, call) {
 function openDownload(openEntry) {
   return async (args, call) => {
     if (!args || typeof args !== 'object') return error('bad_args', 'Arguments must be an object.')
+    const unknown = rejectUnknown(args, ['id'])
+    if (unknown) return unknown
     if (typeof args.id !== 'string' || !args.id || args.id.length > MAX_ID) {
       return error('bad_args', 'id must be a download history id.')
     }

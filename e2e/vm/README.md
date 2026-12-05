@@ -1,6 +1,6 @@
 # Desktop E2E in the Dopame guest
 
-`acdev test --vm` stops at its automated login on the current image (issue #1). This adapter replaces only that login step. It logs in through the real greeter over VNC, installs a GitHub Release package in the guest, and drives the app with `acdev inspect/query/act/eval --session vm`. It does not mock the app, the downloads, or the media.
+`acdev test --vm` stops at its automated login on the current image (issue #1). This adapter logs in with `acdev vm login` and falls back to the real greeter over VNC when the image rejects that login. It installs a package in the guest, drives the app with `acdev inspect/query/act/eval --session vm`, and calls the Actions with `acdev action --session vm`, which goes through the session manager to the real system agent. It does not mock the app, the downloads, the agent, or the media.
 
 ## What it checks
 
@@ -13,8 +13,20 @@
 | F04 mp4 preview | Open the MP4 entry; the player converts it and `currentTime` advances |
 | F04 webm direct | Open the WebM entry; `currentTime` advances |
 | F04 mp3 direct | Open the MP3 entry; the audio `currentTime` advances |
+| Actions inspect | `inspect_media` returns the title and formats through `acdev action`; the result is marked `untrusted` |
+| Actions download | `download_media` reports real progress, and the file size and SHA-256 match the guest file |
+| Actions audio | `download_audio` writes an MP3 and returns its SHA-256 |
+| Actions open | `open_download` returns the play URL and the recorded SHA-256 for the video entry |
+| Actions validation | Missing, unknown, and non-http arguments return `bad_args`; an unknown id returns `failed` |
+| Actions cancel | SIGINT returns `cancelled`, the job is `cancelled`, only `.part` files remain, and no yt-dlp or ffmpeg process is left |
+| N01 recovery | Start a slow download, close the app, relaunch without reset; the task is `Interrupted` with `Resume`, and resuming saves exactly one file and one history entry |
+| N02 tags | Type tags with spaces and Chinese text; the saved history is trimmed, the filter lists every tag, and filtering shows one row |
+| N03 integrity | Verify reports `Matched`; an appended byte reports `Changed`; a renamed file reports `File missing`; restoring it reports `Matched` again |
+| N04 export | Export CSV through the system save dialog, then check the BOM, CRLF, header, one row per entry, the SHA-256 values, and formula-safe tags |
+| Persistence | After a restart without reset, the history, tags, filter options, and exported CSV are still there |
+| Online media | `inspect_media` and `download_media` on a licensed online file; BLOCKED when the guest cannot reach it |
 
-Each run starts with a fresh app data directory. The script writes a screenshot for each check and `summary.json` to the evidence directory.
+Each scenario starts with a fresh app data directory. The script writes a screenshot for each check, `summary-run<N>.json` for each round, and the aggregate `summary.json` to the evidence directory. A failed check sets a non-zero exit code; a BLOCKED check is counted separately. `--only core,actions,n01,extras,online` selects scenarios. `--record` adds `guest-run.mp4` for flows that change over time.
 
 ## Requirements
 
@@ -49,6 +61,9 @@ bun e2e/vm/desktop-vm.mjs --package .acde --runs 3
 
 # Reuse the installed package.
 bun e2e/vm/desktop-vm.mjs --skip-install --runs 1
+
+# Full acceptance: every scenario, three consecutive rounds, with a recording.
+bun e2e/vm/desktop-vm.mjs --package .acde --runs 3 --record
 ```
 
 Options:
@@ -58,7 +73,9 @@ Options:
 | `--tag TAG` | GitHub Release to download, verify, and install (default `v0.1.0`) |
 | `--package DIR` | Install a local package directory instead of a release |
 | `--skip-install` | Use the package already in the guest |
-| `--runs N` | Consecutive runs (default 1) |
+| `--runs N` | Consecutive rounds (default 1) |
+| `--only LIST` | Comma-separated scenarios: `core`, `actions`, `n01`, `extras`, `online` |
+| `--record` | Record the guest screen to `guest-run.mp4` (polls `acdev vm screenshot`, encodes with ffmpeg) |
 | `--keep-vm` | Leave the VM and app running |
 | `VM_E2E_MEDIA` | Fast media base URL (default `http://10.0.2.2:8099`) |
 | `VM_E2E_SLOW_MEDIA` | Throttled media base URL (default `http://10.0.2.2:8100`) |
@@ -83,5 +100,5 @@ Fork PRs never reach the runner. A same-repo PR runs only after a maintainer add
 ## Limits
 
 - The guest user is `tester` (uid 1001) with password `dopame-dev`. The script reads the password from `ACDEV_VM_PASSWORD`.
-- The login step drives the real greeter. If the greeter layout changes, the Tab sequence needs an update.
+- `acdev vm login` may refuse the first attempt after a VM restart. The script retries it and then falls back to the real greeter. If the greeter layout changes, the Tab sequence needs an update.
 - The desktop cache scans package manifests at login. The script restarts the session after it replaces the package.

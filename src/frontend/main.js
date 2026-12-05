@@ -1,4 +1,4 @@
-import { api } from './api.js'
+import { api, readBytes } from './api.js'
 import { registerActions } from './actions.js'
 
 const healthEl = document.querySelector('#health')
@@ -20,6 +20,8 @@ const historyEl = document.querySelector('#history')
 const historyEmpty = document.querySelector('#history-empty')
 const historyFilter = document.querySelector('#history-filter')
 const exportButton = document.querySelector('#export-csv')
+const tasksSection = document.querySelector('#tasks-section')
+const tasksEl = document.querySelector('#tasks')
 const tagsDialog = document.querySelector('#tags-dialog')
 const tagsForm = document.querySelector('#tags-form')
 const tagsInput = document.querySelector('#tags-input')
@@ -172,11 +174,115 @@ function renderProgress(job) {
   progressText.textContent = `${job.mode === 'audio' ? 'MP3' : 'Video'} · ${parts.join(' · ')}`
 }
 
+const TASK_STATUS = { queued: 'Queued', running: 'Downloading', interrupted: 'Interrupted' }
+
+function taskMeta(job) {
+  const mode = job.mode === 'audio' ? 'MP3' : 'Video'
+  const status = TASK_STATUS[job.status] ?? job.status
+  const percent = job.status === 'queued' ? '' : ` · ${(job.progress?.percent || 0).toFixed(1)}%`
+  return `${mode} · ${status}${percent}`
+}
+
+let taskSignature = null
+const taskRows = new Map()
+
+function renderTasks(jobs) {
+  const active = jobs.filter((job) => TASK_STATUS[job.status])
+  const signature = active.map((job) => `${job.id}:${job.status}`).join('|')
+  if (signature !== taskSignature) {
+    taskSignature = signature
+    tasksEl.replaceChildren()
+    taskRows.clear()
+    tasksSection.hidden = active.length === 0
+    for (const job of active) {
+      const item = document.createElement('li')
+      const text = document.createElement('div')
+      const title = document.createElement('div')
+      title.className = 'task-title'
+      title.textContent = job.title
+      const meta = document.createElement('div')
+      meta.className = 'task-meta'
+      text.append(title, meta)
+
+      const actions = document.createElement('div')
+      actions.className = 'task-actions'
+      if (job.status === 'interrupted') {
+        const resume = document.createElement('button')
+        resume.type = 'button'
+        resume.textContent = 'Resume'
+        resume.setAttribute('aria-label', `Resume ${job.title}`)
+        resume.addEventListener('click', () => resumeJob(job, resume))
+        actions.append(resume)
+      }
+      const cancel = document.createElement('button')
+      cancel.type = 'button'
+      cancel.textContent = 'Cancel'
+      cancel.setAttribute('aria-label', `Cancel ${job.title}`)
+      cancel.addEventListener('click', () => cancelTask(job, cancel))
+      actions.append(cancel)
+
+      item.append(text, actions)
+      tasksEl.append(item)
+      taskRows.set(job.id, { item, meta })
+    }
+  }
+  // Progress changes only rewrite the meta line, so a running task does not
+  // rebuild the row under the pointer.
+  for (const job of active) {
+    const row = taskRows.get(job.id)
+    if (!row) continue
+    row.meta.textContent = taskMeta(job)
+    row.item.setAttribute('aria-label', `${job.title}, ${taskMeta(job)}`)
+  }
+}
+
+async function loadTasks() {
+  try {
+    const { jobs } = await api('/api/jobs')
+    renderTasks(jobs)
+  } catch {
+    // A failed refresh keeps the last list; the next tick retries.
+  }
+}
+
+async function resumeJob(job, button) {
+  button.disabled = true
+  try {
+    const { job: resumed } = await api(`/api/jobs/${job.id}/resume`, { method: 'POST' })
+    activeJob = resumed.id
+    setDownloadBusy(true)
+    progressBox.hidden = false
+    progressEl.value = resumed.progress?.percent || 0
+    progressText.textContent =
+      resumed.status === 'queued' ? 'Waiting for another download to finish…' : 'Resuming…'
+    cancelButton.disabled = false
+    stopPolling()
+    pollTimer = setInterval(pollJob, 500)
+    pollJob()
+  } catch (error) {
+    say(error.message, true)
+    button.disabled = false
+  }
+  loadTasks()
+}
+
+async function cancelTask(job, button) {
+  button.disabled = true
+  try {
+    await api(`/api/jobs/${job.id}/cancel`, { method: 'POST' })
+  } catch (error) {
+    say(error.message, true)
+    button.disabled = false
+  }
+  loadTasks()
+}
+
 function finishJob(job) {
   stopPolling()
   activeJob = null
   setDownloadBusy(false)
   cancelButton.disabled = true
+  loadTasks()
   if (job.status === 'done') {
     say(`Saved ${job.file} (${bytes(job.size)})`)
     progressBox.hidden = true
@@ -194,7 +300,8 @@ async function pollJob() {
   if (!activeJob) return
   try {
     const { job } = await api(`/api/jobs/${activeJob}`)
-    renderProgress(job)
+    if (job.status === 'queued') progressText.textContent = 'Waiting for another download to finish…'
+    else renderProgress(job)
     if (job.status === 'done' || job.status === 'error' || job.status === 'cancelled') finishJob(job)
   } catch (error) {
     stopPolling()
@@ -228,6 +335,7 @@ async function startDownload(mode) {
       }),
     })
     activeJob = job.id
+    if (job.status === 'queued') progressText.textContent = 'Waiting for another download to finish…'
     stopPolling()
     pollTimer = setInterval(pollJob, 500)
     pollJob()
@@ -541,7 +649,7 @@ async function exportCsv() {
   try {
     const response = await fetch('/api/history.csv')
     if (!response.ok) throw new Error(`Export failed (HTTP ${response.status})`)
-    const bytes = new Uint8Array(await response.arrayBuffer())
+    const bytes = await readBytes(response)
     const handle = await window.showSaveFilePicker({
       suggestedName: 'ytdlp-history.csv',
       types: [{ description: 'CSV report', accept: { 'text/csv': ['.csv'] } }],
@@ -595,4 +703,8 @@ tagsDialog.addEventListener('close', () => {
 
 loadHealth()
 loadHistory()
+loadTasks()
+// Actions can start downloads while the page is open, so the task list
+// refreshes on its own. renderTasks skips the DOM work when nothing changed.
+setInterval(loadTasks, 2000)
 registerActions({ openEntry })

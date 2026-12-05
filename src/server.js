@@ -11,9 +11,14 @@ import {
   dropChild,
   getChild,
   getJob,
+  interruptRunning,
   killAllChildren,
+  listJobs,
+  loadJobs,
   publicJob,
   readHistory,
+  requeueInterrupted,
+  saveJobs,
   setChild,
   updateHistory,
 } from './backend/store.js'
@@ -100,7 +105,7 @@ function newestDownload(since) {
 // download; the history entry stays without a baseline and verify reports the
 // unreadable file.
 async function finishDownload(job, found) {
-  if (job.status === 'cancelled') return
+  if (job.status !== 'running') return
   try {
     job.file = found.file
     job.size = statSync(found.file).size
@@ -110,11 +115,9 @@ async function finishDownload(job, found) {
     } catch {
       sha256 = null
     }
-    if (job.status === 'cancelled') return
+    if (job.status !== 'running') return
     job.sha256 = sha256
     job.progress = { ...job.progress, percent: 100, downloaded: job.size }
-    job.status = 'done'
-    job.finishedAt = new Date().toISOString()
     addHistory({
       id: job.id,
       title: job.title,
@@ -123,13 +126,92 @@ async function finishDownload(job, found) {
       file: job.file,
       size: job.size,
       sha256,
-      finishedAt: job.finishedAt,
+      finishedAt: new Date().toISOString(),
     })
+    settle(job, 'done')
   } catch (error) {
-    job.status = 'error'
-    job.error = error.message
-    job.finishedAt = new Date().toISOString()
+    settle(job, 'error', error.message)
   }
+}
+
+// One worker runs at a time. A finished job frees the worker for the next
+// queued job, including jobs that were queued before a restart.
+let active = null
+let stopping = false
+
+function settle(job, status, error = null) {
+  job.status = status
+  job.error = error
+  job.finishedAt = new Date().toISOString()
+  if (active === job) active = null
+  saveJobs()
+  pump()
+}
+
+function nextQueued() {
+  return listJobs()
+    .filter((job) => job.status === 'queued')
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0]
+}
+
+function pump() {
+  if (stopping || active) return
+  const job = nextQueued()
+  if (job) runJob(job)
+}
+
+function runJob(job) {
+  active = job
+  job.status = 'running'
+  job.error = null
+  job.finishedAt = null
+  saveJobs()
+  const startedAt = Date.now()
+  let savedAt = Date.now()
+
+  startDownload({ url: job.url, formatId: job.formatId, mode: job.mode, mergeAudio: job.mergeAudio }, {
+    onProgress(progress) {
+      job.progress = progress
+      // Recovery needs an approximate byte count, not every progress line.
+      if (Date.now() - savedAt > 2000) {
+        savedAt = Date.now()
+        saveJobs()
+      }
+    },
+    onFile(file) {
+      job.file = file
+      saveJobs()
+    },
+    onDone() {
+      if (job.status !== 'running') return
+      let found = job.file ? { file: job.file } : null
+      if (!found) found = newestDownload(startedAt - 2000)
+      if (!found) {
+        settle(job, 'error', 'yt-dlp exited successfully but produced no file')
+        return
+      }
+      void finishDownload(job, found)
+    },
+    onError(message) {
+      if (job.status !== 'running') return
+      settle(job, 'error', message)
+    },
+  })
+    .then((child) => {
+      setChild(job.id, child)
+      child.on('close', () => {
+        dropChild(job.id)
+        // A cancelled child can take a moment to exit. The worker stays busy
+        // until it does, so two downloads never write at the same time.
+        if (active === job) {
+          active = null
+          pump()
+        }
+      })
+    })
+    .catch((error) => {
+      if (job.status === 'running') settle(job, 'error', error.message)
+    })
 }
 
 function download(request) {
@@ -144,46 +226,10 @@ function download(request) {
       url,
       title: typeof input?.title === 'string' && input.title ? input.title : url,
       mode,
+      formatId,
+      mergeAudio,
     })
-    const startedAt = Date.now()
-
-    startDownload({ url, formatId, mode, mergeAudio }, {
-      onProgress(progress) {
-        job.progress = progress
-      },
-      onFile(file) {
-        job.file = file
-      },
-      onDone() {
-        if (job.status === 'cancelled') return
-        let found = job.file ? { file: job.file } : null
-        if (!found) found = newestDownload(startedAt - 2000)
-        if (!found) {
-          job.status = 'error'
-          job.error = 'yt-dlp exited successfully but produced no file'
-          job.finishedAt = new Date().toISOString()
-          return
-        }
-        void finishDownload(job, found)
-      },
-      onError(message) {
-        if (job.status === 'cancelled') return
-        job.status = 'error'
-        job.error = message
-        job.finishedAt = new Date().toISOString()
-      },
-    })
-      .then((child) => {
-        setChild(job.id, child)
-        job.status = 'running'
-        child.on('close', () => dropChild(job.id))
-      })
-      .catch((error) => {
-        job.status = 'error'
-        job.error = error.message
-        job.finishedAt = new Date().toISOString()
-      })
-
+    pump()
     return json({ job: publicJob(job) }, 202)
   })
 }
@@ -191,15 +237,29 @@ function download(request) {
 function cancel(id) {
   const job = getJob(id)
   if (!job) return fail('job not found', 404)
-  if (job.status === 'done' || job.status === 'error') return fail('job already finished', 409)
+  if (job.status === 'done' || job.status === 'error' || job.status === 'cancelled') {
+    return fail('job already finished', 409)
+  }
   job.status = 'cancelled'
   job.finishedAt = new Date().toISOString()
   const child = getChild(id)
   if (child) {
     child.kill('SIGTERM')
     setTimeout(() => child.kill('SIGKILL'), 3000).unref()
+  } else if (active === job) {
+    // No child to wait for: the worker is free as soon as the record is saved.
+    active = null
   }
+  saveJobs()
+  pump()
   return json({ job: publicJob(job) })
+}
+
+function resume(id) {
+  const result = requeueInterrupted(id)
+  if (result.error) return fail(result.error, result.status)
+  pump()
+  return json({ job: publicJob(result.job) })
 }
 
 function historyFile(entry) {
@@ -387,24 +447,43 @@ async function route(request) {
     return play(request, decodeURIComponent(playMatch[1]))
   }
 
+  if (request.method === 'GET' && path === '/api/jobs') {
+    return json({ jobs: listJobs().map(publicJob) })
+  }
   const match = path.match(/^\/api\/jobs\/([^/]+)$/)
   if (match && request.method === 'GET') {
     const job = getJob(match[1])
     return job ? json({ job: publicJob(job) }) : fail('job not found', 404)
   }
+  const resumeMatch = path.match(/^\/api\/jobs\/([^/]+)\/resume$/)
+  if (resumeMatch && request.method === 'POST') return resume(decodeURIComponent(resumeMatch[1]))
   const cancelMatch = path.match(/^\/api\/jobs\/([^/]+)\/cancel$/)
   if (cancelMatch && request.method === 'POST') return cancel(cancelMatch[1])
 
   return fail('not found', 404)
 }
 
+// Loading at the first request, not at import, keeps build-time module
+// evaluation from starting downloads.
+let started = false
+
 export default {
   fetch(request) {
+    if (!started) {
+      started = true
+      loadJobs()
+      pump()
+    }
     return route(request).catch((error) => fail(error.message, 500))
   },
 }
 
 process.on('SIGTERM', () => {
+  // The child process dies with the app, so a running task is recorded as
+  // interrupted with the progress yt-dlp reported last. No queued task starts
+  // while the app is shutting down.
+  stopping = true
+  if (interruptRunning()) saveJobs()
   killAllChildren()
   killPreviews()
   setTimeout(() => process.exit(0), 500)
