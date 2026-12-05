@@ -8,32 +8,30 @@ const base = `http://127.0.0.1:${slow.port}`
 
 ensureLongSample()
 
-async function post(page: AppWindow, path: string, body?: unknown) {
-  return page.evaluate(
-    async ([url, payload]) => {
-      const response = await fetch(url as string, {
+// Page.evaluate takes source text; the argument is embedded as a JSON literal.
+async function post(page: AppWindow, path: string, body: unknown = {}) {
+  return page.evaluate<{ status: number; body: { job: { id: string; status: string } } }>(
+    `(async () => {
+      const response = await fetch(${JSON.stringify(path)}, {
         method: 'POST',
-        headers: payload === null ? undefined : { 'content-type': 'application/json' },
-        body: payload === null ? undefined : JSON.stringify(payload),
+        headers: { 'content-type': 'application/json' },
+        body: ${JSON.stringify(JSON.stringify(body))},
       })
       return { status: response.status, body: await response.json() }
-    },
-    [path, body ?? null] as const,
+    })()`,
   )
 }
 
 async function jobs(page: AppWindow) {
-  return page.evaluate(async () => {
-    const response = await fetch('/api/jobs')
-    return (await response.json()).jobs as Array<{ id: string; status: string; title: string }>
-  })
+  return page.evaluate<Array<{ id: string; status: string; title: string }>>(
+    `(async () => (await (await fetch('/api/jobs')).json()).jobs)()`,
+  )
 }
 
 async function historyCount(page: AppWindow) {
-  return page.evaluate(async () => {
-    const response = await fetch('/api/history')
-    return (await response.json()).entries.length as number
-  })
+  return page.evaluate<number>(
+    `(async () => (await (await fetch('/api/history')).json()).entries.length)()`,
+  )
 }
 
 test('N01: tasks queue one at a time and cancel without leaving history', { timeout: 180_000 }, async ({ app }) => {
@@ -43,8 +41,7 @@ test('N01: tasks queue one at a time and cancel without leaving history', { time
   await expect(page.getByRole('heading', { level: 3 })).toBeVisible({ timeout: 30_000 })
   await page.getByRole('button', { name: 'Download MP3' }).click()
 
-  const running = page.getByRole('button', { name: 'Cancel long' })
-  await expect(running).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('button', { name: 'Cancel long' })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole('listitem', { name: /^long, MP3 · Downloading/ })).toBeVisible()
 
   // A second request while the first download runs stays queued.
@@ -91,10 +88,9 @@ test('N01: a failed task is not resumable', { timeout: 60_000 }, async ({ app })
   await expect
     .poll(
       () =>
-        page.evaluate(async (id) => {
-          const response = await fetch(`/api/jobs/${id}`)
-          return (await response.json()).job.status as string
-        }, started.body.job.id),
+        page.evaluate<string>(
+          `(async () => (await (await fetch('/api/jobs/${started.body.job.id}')).json()).job.status)()`,
+        ),
       { timeout: 30_000 },
     )
     .toBe('error')
