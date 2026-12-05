@@ -1,6 +1,6 @@
 # 新增功能差异审计与实施方案
 
-状态：**已批准**。实施顺序 N03 → N02 → N04 → N01；N03 已实施，其余待实施。
+状态：**已批准**。实施顺序 N03 → N02 → N04 → N01；N02 与 N03 已实施，N04、N01 待实施。
 本文件保留上游差异、边界、数据模型与验收条件，作为实施依据。
 
 审计对象：`upstream/yt-dlp` 固定提交
@@ -101,7 +101,8 @@
   - 对话框 `dialog "Tags"` 内 `textbox "Tags"`（逗号分隔）与
     `button "Save tags"`；
   - `combobox "Filter by tag"` 选择标签，列表实时筛选；
-  - 空结果使用现有空状态文本。
+  - 空结果使用专用文本 `No downloads with this tag.`；无筛选且无历史时沿用
+    `No downloads yet.`。
 - 标签只存在于本机 `history.json`，不写入媒体文件，不调用 yt-dlp。
 
 ### 边界

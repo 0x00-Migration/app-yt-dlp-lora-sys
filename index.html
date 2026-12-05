@@ -56,7 +56,7 @@
       }
       label { display: block; font-weight: 600; margin-bottom: 6px }
       .row { display: flex; gap: 8px; flex-wrap: wrap }
-      input[type='url'], select {
+      input[type='url'], input[type='text'], select {
         flex: 1 1 260px;
         min-width: 0;
         padding: 9px 11px;
@@ -99,12 +99,59 @@
       #history li > .history-actions { flex: 0 0 auto; display: flex; gap: 8px }
       .history-title { font-weight: 600; overflow-wrap: anywhere }
       .history-meta { color: var(--muted); font-size: 13px }
+      .history-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px }
+      .history-tag {
+        padding: 1px 8px;
+        font-size: 12px;
+        color: var(--muted);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+      }
       .history-hash { color: var(--muted); font-size: 12px; overflow-wrap: anywhere }
       .history-verify { font-size: 12px; margin-top: 2px; overflow-wrap: anywhere }
       .history-verify[data-state="match"] { color: var(--ok) }
       .history-verify[data-state="changed"],
       .history-verify[data-state="error"] { color: var(--error) }
       #history-empty { color: var(--muted) }
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      .section-head h2 { margin: 0 }
+      .section-head > div { display: flex; align-items: center; gap: 8px }
+      .section-head label { font-size: 13px; margin-bottom: 0; white-space: nowrap }
+      #history-filter { flex: 0 0 220px; max-width: 100% }
+      @media (max-width: 560px) {
+        .section-head > div { width: 100% }
+        #history-filter { flex: 1; width: auto }
+        .section-head label { white-space: nowrap }
+        #history li { flex-direction: column; align-items: stretch }
+        #history li > .history-actions { flex-wrap: wrap }
+      }
+      /* The runtime anchors dialogs with inset: 0, which stretches an auto
+         height. fit-content keeps this small dialog at its content height. */
+      #tags-dialog {
+        width: min(420px, calc(100vw - 32px));
+        height: fit-content;
+        max-height: calc(100vh - 48px);
+        padding: 16px;
+        color: var(--text);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      #tags-dialog::backdrop { background: rgb(0 0 0 / 55%) }
+      #tags-dialog h2 { margin-bottom: 12px }
+      #tags-input { width: 100% }
+      #tags-hint { color: var(--muted); font-size: 12px; margin-top: 6px }
+      #tags-status { color: var(--muted); font-size: 13px; margin: 8px 0; overflow-wrap: anywhere }
+      #tags-status[data-error='true'] { color: var(--error) }
+      #tags-cancel { color: var(--text); background: transparent; border-color: var(--line) }
       #player-dialog {
         width: min(760px, calc(100vw - 32px));
         padding: 16px;
@@ -167,11 +214,31 @@
       </section>
 
       <section aria-labelledby="history-heading">
-        <h2 id="history-heading">Downloads</h2>
+        <div class="section-head">
+          <h2 id="history-heading">Downloads</h2>
+          <div>
+            <label for="history-filter">Filter by tag</label>
+            <select id="history-filter"></select>
+          </div>
+        </div>
         <p id="history-empty">No downloads yet.</p>
         <ul id="history"></ul>
       </section>
     </main>
+
+    <dialog id="tags-dialog" aria-labelledby="tags-heading">
+      <form id="tags-form">
+        <h2 id="tags-heading">Tags</h2>
+        <label for="tags-input">Tags</label>
+        <input id="tags-input" type="text" autocomplete="off" placeholder="work, music" />
+        <p id="tags-hint">Separate tags with a comma. Up to 10 tags, 32 characters each.</p>
+        <p id="tags-status" role="status" aria-live="polite"></p>
+        <div class="row">
+          <button id="tags-save" type="submit">Save tags</button>
+          <button id="tags-cancel" type="button">Cancel</button>
+        </div>
+      </form>
+    </dialog>
 
     <dialog id="player-dialog" aria-labelledby="player-title">
       <div class="player-head">

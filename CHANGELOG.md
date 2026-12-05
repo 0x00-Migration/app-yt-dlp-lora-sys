@@ -17,6 +17,8 @@
 - 交付文档：根目录 `LICENSE`、`THIRD_PARTY_NOTICES.md` 与 `README.md` 基础结构。
 - N03 完整性校验：下载完成后记录文件 SHA-256；历史条目可重新校验，区分一致、内容修改、文件缺失、读取失败与首次建立基准值；Actions 输出包含 `sha256`。
 - N03 自动化：`e2e/integrity.e2e.ts` 与 `tests/integrity.test.js`；CI 在 `acdev test` 前运行 `bun test tests`。
+- N02 标签管理：下载历史可添加最多 10 个自定义标签（支持中文与空格），按标签筛选，删除全部标签；非法输入被拒绝且不修改历史，旧条目按空标签读取。
+- N02 自动化：`e2e/tags.e2e.ts` 与 `tests/tags.test.js`。
 
 ### Changed
 

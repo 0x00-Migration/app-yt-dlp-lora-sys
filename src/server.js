@@ -15,7 +15,9 @@ import {
   publicJob,
   readHistory,
   setChild,
+  updateHistory,
 } from './backend/store.js'
+import { normalizeTags } from './backend/tags.js'
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -237,6 +239,23 @@ async function open(request) {
   }
 }
 
+// Tags are matched exactly, after the same trim the editor applies, so a
+// filter picked from the list always finds its entries.
+function listHistory(request) {
+  const url = new URL(request.url)
+  const tag = url.searchParams.get('tag')?.trim()
+  const entries = readHistory()
+  return json({ entries: tag ? entries.filter((entry) => entry.tags.includes(tag)) : entries })
+}
+
+async function setTags(request, id) {
+  const input = await body(request)
+  const result = normalizeTags(input?.tags)
+  if (result.error) return fail(result.error)
+  const entry = updateHistory(id, { tags: result.tags })
+  return entry ? json({ entry }) : fail('history entry not found', 404)
+}
+
 async function verify(id) {
   const result = await verifyEntry(id)
   if (result.status === 'not-found') return fail('history entry not found', 404)
@@ -326,7 +345,7 @@ async function route(request) {
   const path = url.pathname
 
   if (request.method === 'GET' && path === '/api/health') return json(await health())
-  if (request.method === 'GET' && path === '/api/history') return json({ entries: readHistory() })
+  if (request.method === 'GET' && path === '/api/history') return listHistory(request)
 
   if (request.method === 'POST' && path === '/api/info') {
     const input = await body(request)
@@ -345,6 +364,11 @@ async function route(request) {
   const verifyMatch = path.match(/^\/api\/history\/([^/]+)\/verify$/)
   if (verifyMatch && request.method === 'POST') {
     return verify(decodeURIComponent(verifyMatch[1]))
+  }
+
+  const tagsMatch = path.match(/^\/api\/history\/([^/]+)\/tags$/)
+  if (tagsMatch && request.method === 'PATCH') {
+    return setTags(request, decodeURIComponent(tagsMatch[1]))
   }
 
   const playMatch = path.match(/^\/api\/play\/([^/]+)$/)
