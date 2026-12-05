@@ -23,7 +23,7 @@
 - N04 自动化：`e2e/export.e2e.ts` 与 `tests/csv.test.js`。
 - N01 任务持久化与恢复：下载任务原子写入 `jobs.json`，单任务排队；应用退出时运行中的任务记为 `interrupted` 并保留进度，重启后可在 `Tasks` 区域 `Resume`，沿用同一任务记录从 `.part` 续传。
 - N01 清理：终态任务保留最多 7 天且最多 50 条，未完成任务不清理，清理不删除媒体文件；仅 `interrupted` 任务可恢复，重复恢复返回 409。
-- N01 自动化：`e2e/jobs.e2e.ts` 与 `tests/jobs.test.js`。
+- N01 自动化：`e2e/jobs.e2e.ts`、`tests/jobs.test.js`，以及真实客户机回归 `e2e/vm/desktop-vm.mjs --only n01`。
 
 ### Changed
 

@@ -31,6 +31,7 @@ const RUNS = Number(flag('--runs', '1'))
 const SKIP_INSTALL = args.includes('--skip-install')
 const PACKAGE = flag('--package', null)
 const KEEP_VM = args.includes('--keep-vm')
+const ONLY = flag('--only', null)
 const INSTALL = PACKAGE
   ? `package:${resolve(String(PACKAGE))}`
   : SKIP_INSTALL
@@ -268,6 +269,11 @@ runuser -u tester -- env XDG_RUNTIME_DIR=/run/user/1001 WAYLAND_DISPLAY="$WAYLAN
   return appWindow()
 }
 
+function downloads() {
+  const out = guestOut(`ls -1A '${GUEST_DATA}/downloads' 2>/dev/null || true\n`)
+  return out.split('\n').map((line) => line.trim()).filter(Boolean)
+}
+
 function historyEntries() {
   const raw = evaluate(
     `[...document.querySelectorAll('#history li')].map(li => li.textContent.trim().replace(/\\s+/g,' '))`,
@@ -503,6 +509,88 @@ async function oneRun(runIndex) {
   return results
 }
 
+async function n01Run() {
+  const results = []
+  const record = (name, ok, value, error) => {
+    results.push(ok ? { name, ok, value } : { name, ok, error })
+    if (ok) log(`  PASS ${name}${value ? ` (${JSON.stringify(value).slice(0, 160)})` : ''}`)
+    else log(`  FAIL ${name}: ${error}`)
+  }
+
+  log('n01: reset app data and launch')
+  let win = await launchApp()
+  let interrupted = null
+  try {
+    act(one('input', { win, name: 'Media URL' }).ref, 'settext', `${SLOW_MEDIA}/long/master.m3u8`)
+    act(one('button', { win, name: 'Inspect' }).ref, 'click')
+    await waitFor(() => query('select', { win }).find((x) => x.name === 'Format'), {
+      label: 'format select',
+      timeout: 120_000,
+    })
+    act(one('select', { win, name: 'Format' }).ref, 'select', '900 · mp4 · 360p')
+    act(one('button', { win, name: 'Download video' }).ref, 'click')
+    const started = await waitFor(
+      () => {
+        const state = evaluate(
+          `(() => { const p = document.querySelector('#progress'); const m = document.querySelector('#message'); return { value: p ? Number(p.value) : null, message: m ? m.textContent.trim() : '' } })()`,
+        )
+        return state && typeof state === 'object' && state.value >= 3 && state.value < 90 ? state : null
+      },
+      { label: 'download progress above 3%', timeout: 120_000, interval: 250 },
+    )
+    screenshot('n01-downloading.png')
+    log(`n01: download at ${started.value}%, closing the app`)
+
+    closeApp()
+    await waitFor(
+      () => !windows().some((x) => x.app === 'ytdlp' && /^\d{3,}$/.test(x.window)),
+      { label: 'app window closed', timeout: 30_000 },
+    )
+    // The backend marks the running task interrupted on SIGTERM.
+    await sleep(3000)
+    win = await launchApp({ reset: false })
+
+    const row = await waitFor(() => query('li', { win }).find((x) => /Interrupted/.test(x.name)), {
+      label: 'interrupted task row',
+      timeout: 60_000,
+    })
+    assert(/^master, /.test(row.name), `unexpected task row ${row.name}`)
+    const resume = one('button', { win, name: 'Resume master' })
+    screenshot('n01-interrupted.png')
+    record('N01 interrupted task survives restart', true, { row: row.name, percent: started.value })
+    interrupted = resume
+  } catch (error) {
+    record('N01 interrupted task survives restart', false, null, error.message)
+  }
+
+  try {
+    assert(interrupted, 'no interrupted task to resume')
+    const before = historyEntries().length
+    assert(before === 0, `history before resume: ${before}`)
+    act(interrupted.ref, 'click')
+    const text = await waitSaved(300_000)
+    const entries = historyEntries()
+    assert(entries.length === 1, `history after resume: ${entries.length}`)
+    const files = downloads()
+    assert(files.length === 1, `downloads after resume: ${files.join(', ') || '(empty)'}`)
+    assert(!files[0].endsWith('.part'), `leftover part file ${files[0]}`)
+    const size = guestFileSize(files[0])
+    assert(size && size > 100_000, `file size ${size}`)
+    const probe = pullAndProbe(files[0])
+    const meta = JSON.parse(probe.probe || '{}')
+    const v = (meta.streams || []).find((s) => s.codec_type === 'video')
+    assert(v && v.width === 640 && v.height === 360, `probe ${probe.probe}`)
+    assert(!query('button', { win }).some((b) => /^Resume /.test(b.name)), 'Resume still shown after completion')
+    screenshot('n01-resumed.png')
+    record('N01 resume completes once', true, { saved: text, file: files[0], size, history: entries.length })
+  } catch (error) {
+    record('N01 resume completes once', false, null, error.message)
+  }
+
+  closeApp()
+  return results
+}
+
 async function main() {
   mkdirSync(WORK, { recursive: true })
   mkdirSync(EVIDENCE, { recursive: true })
@@ -522,10 +610,15 @@ async function main() {
   }
 
   const all = []
-  for (let i = 1; i <= RUNS; i++) {
-    log(`\n=== run ${i}/${RUNS} ===`)
-    const results = await oneRun(i)
-    all.push({ run: i, results })
+  if (ONLY === 'n01') {
+    log('\n=== N01 recovery ===')
+    all.push({ run: 1, scenario: 'n01', results: await n01Run() })
+  } else {
+    for (let i = 1; i <= RUNS; i++) {
+      log(`\n=== run ${i}/${RUNS} ===`)
+      const results = await oneRun(i)
+      all.push({ run: i, results })
+    }
   }
 
   if (!KEEP_VM) closeApp()
@@ -534,6 +627,7 @@ async function main() {
     install: INSTALL,
     at: new Date().toISOString(),
     runs: RUNS,
+    only: ONLY,
     passed: all.flatMap((r) => r.results).filter((x) => x.ok).length,
     failed: failed.length,
     failures: failed,
