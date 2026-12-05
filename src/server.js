@@ -18,6 +18,7 @@ import {
   updateHistory,
 } from './backend/store.js'
 import { normalizeTags } from './backend/tags.js'
+import { historyCsv } from './backend/csv.js'
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -239,6 +240,15 @@ async function open(request) {
   }
 }
 
+function csv() {
+  return new Response(historyCsv(readHistory()), {
+    headers: {
+      'content-type': 'text/csv; charset=utf-8',
+      'content-disposition': 'attachment; filename="ytdlp-history.csv"',
+    },
+  })
+}
+
 // Tags are matched exactly, after the same trim the editor applies, so a
 // filter picked from the list always finds its entries.
 function listHistory(request) {
@@ -345,6 +355,7 @@ async function route(request) {
   const path = url.pathname
 
   if (request.method === 'GET' && path === '/api/health') return json(await health())
+  if (request.method === 'GET' && path === '/api/history.csv') return csv()
   if (request.method === 'GET' && path === '/api/history') return listHistory(request)
 
   if (request.method === 'POST' && path === '/api/info') {

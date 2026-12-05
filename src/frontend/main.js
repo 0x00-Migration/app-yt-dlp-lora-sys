@@ -19,6 +19,7 @@ const cancelButton = document.querySelector('#cancel')
 const historyEl = document.querySelector('#history')
 const historyEmpty = document.querySelector('#history-empty')
 const historyFilter = document.querySelector('#history-filter')
+const exportButton = document.querySelector('#export-csv')
 const tagsDialog = document.querySelector('#tags-dialog')
 const tagsForm = document.querySelector('#tags-form')
 const tagsInput = document.querySelector('#tags-input')
@@ -532,6 +533,31 @@ historyFilter.addEventListener('change', () => {
   currentTag = historyFilter.value
   loadHistory()
 })
+
+// The backend sends the exact bytes (BOM and CRLF included), so the file is
+// written from the body buffer instead of decoded text.
+async function exportCsv() {
+  exportButton.disabled = true
+  try {
+    const response = await fetch('/api/history.csv')
+    if (!response.ok) throw new Error(`Export failed (HTTP ${response.status})`)
+    const bytes = new Uint8Array(await response.arrayBuffer())
+    const handle = await window.showSaveFilePicker({
+      suggestedName: 'ytdlp-history.csv',
+      types: [{ description: 'CSV report', accept: { 'text/csv': ['.csv'] } }],
+    })
+    const writable = await handle.createWritable()
+    await writable.write(bytes)
+    await writable.close()
+    say('Exported ytdlp-history.csv')
+  } catch (error) {
+    if (error.name !== 'AbortError') say(error.message, true)
+  } finally {
+    exportButton.disabled = false
+  }
+}
+
+exportButton.addEventListener('click', exportCsv)
 
 tagsForm.addEventListener('submit', async (event) => {
   event.preventDefault()

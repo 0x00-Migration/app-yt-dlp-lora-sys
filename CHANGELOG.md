@@ -19,6 +19,8 @@
 - N03 自动化：`e2e/integrity.e2e.ts` 与 `tests/integrity.test.js`；CI 在 `acdev test` 前运行 `bun test tests`。
 - N02 标签管理：下载历史可添加最多 10 个自定义标签（支持中文与空格），按标签筛选，删除全部标签；非法输入被拒绝且不修改历史，旧条目按空标签读取。
 - N02 自动化：`e2e/tags.e2e.ts` 与 `tests/tags.test.js`。
+- N04 CSV 导出：`Export CSV` 导出全部下载历史，UTF-8 BOM、CRLF、RFC 4180 转义，并防止公式注入；空历史只导出表头。
+- N04 自动化：`e2e/export.e2e.ts` 与 `tests/csv.test.js`。
 
 ### Changed
 
