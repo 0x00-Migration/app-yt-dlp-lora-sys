@@ -6,7 +6,7 @@
 // package in the guest, and drives the app with acdev inspect/query/act/eval.
 // It asserts real media files and real playback; it does not mock the app.
 
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
@@ -32,6 +32,7 @@ const SKIP_INSTALL = args.includes('--skip-install')
 const PACKAGE = flag('--package', null)
 const KEEP_VM = args.includes('--keep-vm')
 const ONLY = flag('--only', null)
+const RECORD = args.includes('--record')
 const INSTALL = PACKAGE
   ? `package:${resolve(String(PACKAGE))}`
   : SKIP_INSTALL
@@ -509,6 +510,44 @@ async function oneRun(runIndex) {
   return results
 }
 
+// `acdev vm screenshot` is the only view of the guest screen, so polling it
+// while a run drives the app records the real desktop rather than a mock.
+function startRecording() {
+  if (!RECORD) return null
+  const dir = join(WORK, `frames-${Date.now()}`)
+  mkdirSync(dir, { recursive: true })
+  const stop = join(dir, 'stop')
+  const script = [
+    'n=0',
+    `while [ ! -f '${stop}' ]; do`,
+    `  if acdev vm screenshot '${dir}/tmp.png' >/dev/null 2>&1; then`,
+    '    n=$((n+1))',
+    `    mv '${dir}/tmp.png' '${dir}/'$(printf %05d $n).png`,
+    '  fi',
+    '  sleep 0.4',
+    'done',
+  ].join('\n')
+  return { dir, stop, child: spawn('bash', ['-c', script], { stdio: 'ignore' }) }
+}
+
+function stopRecording(recording) {
+  if (!recording) return null
+  writeFileSync(recording.stop, '')
+  recording.child.kill()
+  // Let the in-flight screenshot finish before the frames are read.
+  spawnSync('sleep', ['1'])
+  const out = join(EVIDENCE, 'guest-run.mp4')
+  const encoded = spawnSync(
+    'ffmpeg',
+    ['-y', '-framerate', '1.5', '-i', join(recording.dir, '%05d.png'), '-c:v', 'libx264',
+      '-pix_fmt', 'yuv420p', '-crf', '26', '-movflags', '+faststart', out],
+    { encoding: 'utf8' },
+  )
+  if (encoded.status !== 0) throw new Error(`ffmpeg: ${(encoded.stderr || '').slice(-400)}`)
+  rmSync(recording.dir, { recursive: true, force: true })
+  return out
+}
+
 async function n01Run() {
   const results = []
   const record = (name, ok, value, error) => {
@@ -609,6 +648,7 @@ async function main() {
     log('install: skipped')
   }
 
+  const recording = startRecording()
   const all = []
   if (ONLY === 'n01') {
     log('\n=== N01 recovery ===')
@@ -622,12 +662,15 @@ async function main() {
   }
 
   if (!KEEP_VM) closeApp()
+  const video = stopRecording(recording)
+  if (video) log(`recording: ${video}`)
   const failed = all.flatMap((r) => r.results.filter((x) => !x.ok).map((x) => ({ run: r.run, ...x })))
   const summary = {
     install: INSTALL,
     at: new Date().toISOString(),
     runs: RUNS,
     only: ONLY,
+    recording: video,
     passed: all.flatMap((r) => r.results).filter((x) => x.ok).length,
     failed: failed.length,
     failures: failed,

@@ -15,7 +15,7 @@
 | F04 mp3 direct | Open the MP3 entry; the audio `currentTime` advances |
 | N01 recovery | Start a slow download, close the app, relaunch without reset; the task is `Interrupted` with `Resume`, and resuming saves exactly one file and one history entry |
 
-Each run starts with a fresh app data directory. The script writes a screenshot for each check and `summary.json` to the evidence directory. `--only n01` runs the recovery scenario alone.
+Each run starts with a fresh app data directory. The script writes a screenshot for each check and `summary.json` to the evidence directory. `--only n01` runs the recovery scenario alone. `--record` adds `guest-run.mp4` for flows that change over time.
 
 ## Requirements
 
@@ -61,6 +61,7 @@ Options:
 | `--skip-install` | Use the package already in the guest |
 | `--runs N` | Consecutive runs (default 1) |
 | `--only n01` | Run only the N01 task recovery scenario |
+| `--record` | Record the guest screen to `guest-run.mp4` (polls `acdev vm screenshot`, encodes with ffmpeg) |
 | `--keep-vm` | Leave the VM and app running |
 | `VM_E2E_MEDIA` | Fast media base URL (default `http://10.0.2.2:8099`) |
 | `VM_E2E_SLOW_MEDIA` | Throttled media base URL (default `http://10.0.2.2:8100`) |
