@@ -16,6 +16,9 @@
 | 集成测试 | Integration tests，run 47521918193，success |
 | Artifact | `package-de5e89953180a998078182e8729d301f2040686a`，id 15932773864，162,491,263 字节 |
 | Artifact SHA-256 | `0ffd8d1a9c9ffa5de0671b6b3aa9ae58a8cc3ccb13bb777de7a6490df673f968`（GitHub digest，下载后本地复算一致） |
+| 最终 main | `5e5599e822ff8e26b28ac33b6d03b5f217290c05`（PR #9–#10 合并后，仅文档与发布工作流改动） |
+| 最终 main 构建 | Check and build，run 47612094223，success；Artifact id 15971078220，162,491,263 字节，zip sha256 `0de554c9a2e0f2c90b9315959014b2f9015c57a569c946c7e445f56d2d809b1a` |
+| 最终 main 内容核对 | 解压后 13 个文件，`sha256sum -c package.sha256` 全部 OK，与上表验收包内容一致 |
 | 客户机镜像 | `dopameos-20261205T020004Z-x86_64.qcow2`，sha256 `87fbad14fab4232c0da6dd66d7db4ed6bd09543172fd3dfcafb6ce9080f1c295` |
 | 宿主 | acam-lab，Ubuntu 24.04.5 LTS，kernel 6.17.0-1033-oem，QEMU 8.2.2，KVM，4 vCPU / 8 GiB |
 | acdev | 1.2.3（sdk 1.2.3，contract level 1） |
@@ -32,6 +35,12 @@
 
 本轮验收使用了 `e2e/vm/desktop-vm.mjs` 的安装清理修复。`e2e/` 不进入构建
 产物，因此该修复不改变被测应用包，也不影响上面的包清单。
+
+最终 main 的构建产物按内容核对，不按 zip 字节哈希核对：zip 的压缩结果随
+构建时间变化，两次构建的 zip SHA-256 不同（`0ffd8d1a…` 与 `0de554c9…`），
+但解压后的 13 个文件逐个一致。下载时 GitHub 的 Azure Blob 地址在开发机与
+acam-lab 均被连接重置，改用中继主机下载并校验；zip 的 SHA-256 与 GitHub
+记录的 digest 一致，文件清单与 `package.sha256` 全部一致。
 
 ## 2. 总管 Actions 实现路径
 
