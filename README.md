@@ -309,8 +309,9 @@ Excel 打开。
 
 ## 版本与变更
 
-用户可感知的变更记录在 [CHANGELOG.md](CHANGELOG.md)。当前开发版本为
-Unreleased；正式发版需项目负责人批准，并创建对应 Git Tag。
+用户可感知的变更记录在 [CHANGELOG.md](CHANGELOG.md)。v1.0.0 的版本记录已
+整理完成；Tag 与 Release 待项目负责人批准后创建，发布产物需在 Dopame OS
+客户机中重新验收。
 
 ## AI 工具披露
 

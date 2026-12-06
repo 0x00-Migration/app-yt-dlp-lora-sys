@@ -188,5 +188,6 @@ GitHub Actions artifact 保留 30 天。过期后可按 run 47521918243 从同�
 
 ## 7. 版本状态
 
-`CHANGELOG.md` 保持 Unreleased，未创建 Tag 或 Release。v1.0.0 的正式发版
-申请在本记录对应的安装与验收通过后单独提交。
+`CHANGELOG.md` 已将 Unreleased 整理为 `[1.0.0] - 2026-12-06`。未创建 Tag
+或 Release；正式发版需项目负责人批准。发布产物从 GitHub Release 重新下载
+后，仍需在隔离客户机中完成三轮验收（78/78），结果另行记录。
