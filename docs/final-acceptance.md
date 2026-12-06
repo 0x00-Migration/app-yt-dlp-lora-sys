@@ -189,6 +189,9 @@ GitHub Actions artifact 保留 30 天。过期后可按 run 47521918243 从同�
 
 - 无阻塞项：全部核心功能、总管操作、总管调用与新增功能均已在本记录中
   实际执行。
+- 官方 Desktop E2E 工作流在 Release 后触发（run 47615448047），因缺少
+  self-hosted `dopame-vm` runner 而排队未执行，状态为 BLOCKED；等价的三轮
+  桌面验收已由同一 harness 在 acam-lab 完成，见第 8 节。
 - 官方 `acdev test --vm` 在本机仍不可用（停在 `acdevd connect`），验收使用
   独立的 VNC 登录适配层；两者分开报告。
 - 官方评分尚未公布，本记录的 65/65 是本地自测结论。
@@ -294,3 +297,12 @@ cd <checkout at v1.0.0>
 ACDEV_RUNTIME=<acdev runtime> VM_E2E_EVIDENCE=<evidence dir> \
   bun e2e/vm/desktop-vm.mjs --package package --runs 3 --record
 ```
+
+### 8.7 官方工作流状态
+
+- Release 工作流（run 47615368272）success；本次验收的包即由该工作流产出。
+- Release 发布后按 `workflow_run` 触发的官方 Desktop E2E（run 47615448047）
+  排队等待 self-hosted `dopame-vm` runner。当前环境没有该 runner，作业未执行，
+  状态为 BLOCKED。等价的三轮桌面验收由同一 `e2e/vm/desktop-vm.mjs` 在
+  acam-lab 执行，结果见 8.4 与 8.5。
+- `main` 封版提交 `b22aec1` 的 Check and build、Integration tests 均 success。
