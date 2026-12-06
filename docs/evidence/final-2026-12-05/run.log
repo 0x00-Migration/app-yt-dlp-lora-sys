@@ -1,0 +1,219 @@
+== artifact verify 2026-12-05T22:18:15+08:00 ==
+/home/lora/work/acceptance-de5e899/package-de5e899.zip: 成功
+== package manifest ==
+cd7990fc8f54bf9232f1412c430a1ccdb3ac27165316254a150f319f20ca708b  ./backend/src/acde-listen.js
+5a065fe7d8eab2a582f428e11c2ea63aaf70607a54f69cfd5c711b5c53d91b32  ./backend/src/package.json
+b18f10dc15c9c91e49e80636a87ebf76be46828bdb209d1711d6e769cdde51eb  ./backend/src/server.js
+67d18f9fae9ab209c46d5e3bb6c0c6abb150a577d152ce1b220796bf714c4788  ./package.json
+8cb743b0dcd5f1d970b7a30d38dd266102675fd6ec4b979ef3df055bb2faa7ee  ./web/bin/ffmpeg
+5d3447ca8036a76cc8ce1f967cda85f5fd86b66251160abba587fee7eaa41ed2  ./web/bin/ffprobe
+4a280806f0666559931e2b66e40421179081ef571b9ea202555dbfec5326cbce  ./web/bin/SOURCES.md
+249ddb058234276bc449b9cd9492aad9f133bda5923c61a9e39983ae114ef17d  ./web/bin/yt-dlp
+f4b4e092e5f3dc25cc9e8acabf300d8ccf8579673596d9ebd465b47d00baa229  ./web/chunk-t6r3r1n8.js
+3bb43dc82c5fbf318daa191918fe51be798bb4e3a2fcd5311ab27530938b0eaa  ./web/index.html
+da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768  ./web/licenses/ffmpeg-LICENSE.txt
+7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c  ./web/licenses/yt-dlp-LICENSE.txt
+510233b06ab5222b087d3384ac82ee3f369fde9991fb71e08175d88b72383584  ./web/licenses/yt-dlp-THIRD_PARTY_LICENSES.txt
+== host environment ==
+2026-12-05T22:18:17+08:00
+Linux acam-lab-ThinkStation-P3-Tower-Gen-2 6.17.0-1033-oem #33-Ubuntu SMP PREEMPT_DYNAMIC Mon Aug 24 05:45:54 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+87fbad14fab4232c0da6dd66d7db4ed6bd09543172fd3dfcafb6ce9080f1c295  /home/lora/.local/share/acdev/vm/images/dopameos-20261205T020004Z-x86_64.qcow2
+13b4163eb14938e73b3f412cf75a033d7c443a9f2a951db4cccc6408e2c4248d  /home/lora/.local/share/acdev/vm/disk.base
+1.2.3
+sdk 1.2.3 (contract level 1)
+acdev 1.2.3 (contract level 1): /tmp/acdev123/rt/acdev
+== e2e start 2026-12-05T22:18:18+08:00 ==
+install=package:/home/lora/work/acceptance-de5e899/package runs=3 media=http://10.0.2.2:8099 slow=http://10.0.2.2:8100 evidence=/home/lora/work/acceptance-de5e899/evidence
+vm: already running
+login: tester session present
+package: pushing /home/lora/work/acceptance-de5e899/package
+总计 0
+-rwxr-xr-x 1 tester tester 142358800 12月 5日 22:18 ffmpeg
+-rwxr-xr-x 1 tester tester 142133456 12月 5日 22:18 ffprobe
+-rwxr-xr-x 1 tester tester       946 12月 5日 22:18 SOURCES.md
+-rwxr-xr-x 1 tester tester  41184064 12月 5日 22:18 yt-dlp
+session: terminating 35
+login: acdev vm login tester
+login: tester session present
+
+=== run 1/3 ===
+
+--- core (run 1) ---
+run 1: reset app data and relaunch
+  webs: ["desktop  desktop  -      0       Dopame","ytdlp#1  app      ytdlp  1       yt-dlp","locked: no"]
+run 1: window w4278190080
+run 1: F01 formats
+  PASS F01 formats ({"title":"master","options":["3000 · mp4 · 720p","900 · mp4 · 360p","All tags"]})
+run 1: F02 download
+  PASS F02 (percents 0,5,28.7,32,41.3,53.6,65.6,78.4,81.6,91,100; master [master] [900].mp4 970621 B; 640x360)
+run 1: F02b webm download
+  PASS F02b (sample [sample] [webm].webm 526598 B)
+run 1: F03 mp3
+  PASS F03 (sample [sample] [audio].mp3 54621 B)
+run 1: history ["sampleMP3 · 53.3 KiB · 2026/12/5 22:18:43SHA-256 68488e61fe9c…Edit tagsVerifyOpen","sampleVideo · 514.3 KiB · 2026/12/5 22:18:41SHA-256 380e014a4dd0…Edit tagsVerifyOpen","masterVideo · 947.9 KiB · 2026/12/5 22:18:37SHA-256 5a9a71138a9d…Edit tagsVerifyOpen"]
+  PASS F04 mp4 preview (video 0.15->2.07s; buttons: Save tags Cancel Close Pause preview)
+  PASS F04 webm direct (video 0.43->2.34s; buttons: Save tags Cancel Close Pause preview)
+  PASS F04 mp3 direct (audio 0.42->2.35s; buttons: Save tags Cancel Close Pause preview)
+
+--- actions (run 1) ---
+run 1: actions: reset app data and launch
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS Actions inspect_media ({"title":"master","formats":2,"untrusted":true})
+  PASS Actions download_media progress and file ({"file":"master [master] [900].mp4","size":970621,"sha256":"5a9a71138a9df6b05b12ca379a09e7694b6290d7ef7d2cb5efc5112ff4d45961","percents":[0,0,0,0,5,5,17,16.8,29)
+  PASS Actions download_audio mp3 ({"file":"sample [sample] [audio].mp3","size":54621,"sha256":"68488e61fe9ce51a87ad0e70052f9ebe720adbf8c8662222c92aa0cd87f1a002"})
+  PASS Actions open_download ({"kind":"video","url":"/api/play/290618ae-ba07-45be-a1ed-23ff86e1466e","preview":true,"sha256":"5a9a71138a9df6b05b12ca379a09e7694b6290d7ef7d2cb5efc5112ff4d45961)
+  PASS Actions reject a missing url ({"code":"bad_args"})
+  PASS Actions reject an unknown argument ({"code":"bad_args"})
+  PASS Actions reject a non-http url ({"code":"bad_args"})
+  PASS Actions report an unknown download id ({"code":"failed"})
+  PASS Actions cancel stops the download ({"percents":[0,0,0,0,4,3.8,7,6.6],"job":"cancelled","partial":["master [master] [3000].mp4.part","master [master] [3000].mp4.part-Frag2.part","master [master] [)
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS Actions downloads persist across a restart ({"entries":["action audioMP3 · 53.3 KiB · 2026/12/5 22:19:13SHA-256 68488e61fe9c…Edit tagsVerifyOpen","action videoVideo · 947.9 KiB · 2026/12/5 22:19:11SHA-256)
+
+--- n01 (run 1) ---
+n01: reset app data and launch
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+n01: download at 5%, closing the app
+  webs: ["backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","desktop                            desktop  -                                0       Dopame","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS N01 interrupted task survives restart ({"row":"master, Video · Interrupted · 41.3%","percent":5})
+  PASS N01 resume completes once ({"saved":"Saved /home/tester/.local/share/acde/apps/ytdlp/downloads/master [master] [900].mp4 (947.9 KiB)","file":"master [master] [900].mp4","size":970621,"his)
+
+--- extras (run 1) ---
+run 1: extras: reset app data and launch
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS Extras prepare two downloads ({"videoName":"sample [sample] [webm].webm","mp3Name":"sample [sample] [audio].mp3"})
+  PASS N02 tags saved and trimmed ({"videoTags":["工作","my tag","测试"],"mp3Tags":["=1+1"]})
+  PASS N02 filter by tag ({"rows":["sampleMP3 · 53.3 KiB · 2026/12/5 22:20:00=1+1SHA-256 68488e61fe9c…Edit tagsVerifyOpen","sampleVideo · 514.3 KiB · 2026/12/5 22:19:58工作my tag测试SHA-256 )
+  PASS N03 integrity detects change and loss ({"matched":"Matched 380e014a4dd0…","changed":"Changed: recorded 380e014a4dd0…, file 422e3cbd9ee6…","missing":"File missing","restored":"Matched 380e014a4dd0…",")
+  PASS N04 CSV saved and verified ({"file":"/home/tester/ytdlp-history.csv","rows":2,"bom":true,"crlf":true})
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS N02/N04 data survives a restart ({"tags":["=1+1","工作","my tag","测试"],"options":["All tags","=1+1","测试","工作","my tag"]})
+
+--- online (run 1) ---
+run 1: online: reset app data and launch
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS Online licensed media ({"title":"Big_Buck_Bunny_360_10s_1MB","file":"Big_Buck_Bunny_360_10s_1MB [Big_Buck_Bunny_360_10s_1MB] [mp4].mp4","size":991017,"sha256":"77145c94c11f37542074991)
+
+=== run 2/3 ===
+
+--- core (run 2) ---
+run 2: reset app data and relaunch
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+run 2: window w4278190089
+run 2: F01 formats
+  PASS F01 formats ({"title":"master","options":["3000 · mp4 · 720p","900 · mp4 · 360p","All tags"]})
+run 2: F02 download
+  PASS F02 (percents 0,5,16.7,32,41.3,53.6,65.6,64.3,81.6,91,100; master [master] [900].mp4 970621 B; 640x360)
+run 2: F02b webm download
+  PASS F02b (sample [sample] [webm].webm 526598 B)
+run 2: F03 mp3
+  PASS F03 (sample [sample] [audio].mp3 54621 B)
+run 2: history ["sampleMP3 · 53.3 KiB · 2026/12/5 22:20:56SHA-256 68488e61fe9c…Edit tagsVerifyOpen","sampleVideo · 514.3 KiB · 2026/12/5 22:20:54SHA-256 380e014a4dd0…Edit tagsVerifyOpen","masterVideo · 947.9 KiB · 2026/12/5 22:20:50SHA-256 5a9a71138a9d…Edit tagsVerifyOpen"]
+  PASS F04 mp4 preview (video 0.18->2.12s; buttons: Save tags Cancel Close Pause preview)
+  PASS F04 webm direct (video 0.42->2.33s; buttons: Save tags Cancel Close Pause preview)
+  PASS F04 mp3 direct (audio 0.41->2.33s; buttons: Save tags Cancel Close Pause preview)
+
+--- actions (run 2) ---
+run 2: actions: reset app data and launch
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS Actions inspect_media ({"title":"master","formats":2,"untrusted":true})
+  PASS Actions download_media progress and file ({"file":"master [master] [900].mp4","size":970621,"sha256":"5a9a71138a9df6b05b12ca379a09e7694b6290d7ef7d2cb5efc5112ff4d45961","percents":[0,0,0,0,5,5,17,16.8,29)
+  PASS Actions download_audio mp3 ({"file":"sample [sample] [audio].mp3","size":54621,"sha256":"68488e61fe9ce51a87ad0e70052f9ebe720adbf8c8662222c92aa0cd87f1a002"})
+  PASS Actions open_download ({"kind":"video","url":"/api/play/20cfcb8a-205f-4276-8cc5-d4f9ae39994e","preview":true,"sha256":"5a9a71138a9df6b05b12ca379a09e7694b6290d7ef7d2cb5efc5112ff4d45961)
+  PASS Actions reject a missing url ({"code":"bad_args"})
+  PASS Actions reject an unknown argument ({"code":"bad_args"})
+  PASS Actions reject a non-http url ({"code":"bad_args"})
+  PASS Actions report an unknown download id ({"code":"failed"})
+  PASS Actions cancel stops the download ({"percents":[0,0,0,0,4,3.8,7,6.6],"job":"cancelled","partial":["master [master] [3000].mp4.part","master [master] [3000].mp4.part-Frag2.part","master [master] [)
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS Actions downloads persist across a restart ({"entries":["action audioMP3 · 53.3 KiB · 2026/12/5 22:21:27SHA-256 68488e61fe9c…Edit tagsVerifyOpen","action videoVideo · 947.9 KiB · 2026/12/5 22:21:25SHA-256)
+
+--- n01 (run 2) ---
+n01: reset app data and launch
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+n01: download at 5%, closing the app
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS N01 interrupted task survives restart ({"row":"master, Video · Interrupted · 41.3%","percent":5})
+  PASS N01 resume completes once ({"saved":"Saved /home/tester/.local/share/acde/apps/ytdlp/downloads/master [master] [900].mp4 (947.9 KiB)","file":"master [master] [900].mp4","size":970621,"his)
+
+--- extras (run 2) ---
+run 2: extras: reset app data and launch
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS Extras prepare two downloads ({"videoName":"sample [sample] [webm].webm","mp3Name":"sample [sample] [audio].mp3"})
+  PASS N02 tags saved and trimmed ({"videoTags":["工作","my tag","测试"],"mp3Tags":["=1+1"]})
+  PASS N02 filter by tag ({"rows":["sampleMP3 · 53.3 KiB · 2026/12/5 22:22:13=1+1SHA-256 68488e61fe9c…Edit tagsVerifyOpen","sampleVideo · 514.3 KiB · 2026/12/5 22:22:11工作my tag测试SHA-256 )
+  PASS N03 integrity detects change and loss ({"matched":"Matched 380e014a4dd0…","changed":"Changed: recorded 380e014a4dd0…, file 422e3cbd9ee6…","missing":"File missing","restored":"Matched 380e014a4dd0…",")
+  PASS N04 CSV saved and verified ({"file":"/home/tester/ytdlp-history.csv","rows":2,"bom":true,"crlf":true})
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS N02/N04 data survives a restart ({"tags":["=1+1","工作","my tag","测试"],"options":["All tags","=1+1","测试","工作","my tag"]})
+
+--- online (run 2) ---
+run 2: online: reset app data and launch
+  webs: ["backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","desktop                            desktop  -                                0       Dopame","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS Online licensed media ({"title":"Big_Buck_Bunny_360_10s_1MB","file":"Big_Buck_Bunny_360_10s_1MB [Big_Buck_Bunny_360_10s_1MB] [mp4].mp4","size":991017,"sha256":"77145c94c11f37542074991)
+
+=== run 3/3 ===
+
+--- core (run 3) ---
+run 3: reset app data and relaunch
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+run 3: window w4278190098
+run 3: F01 formats
+  PASS F01 formats ({"title":"master","options":["3000 · mp4 · 720p","900 · mp4 · 360p","All tags"]})
+run 3: F02 download
+  PASS F02 (percents 0,5,16.8,32,41.3,53.6,65.6,64.3,81.6,91,100; master [master] [900].mp4 970621 B; 640x360)
+run 3: F02b webm download
+  PASS F02b (sample [sample] [webm].webm 526598 B)
+run 3: F03 mp3
+  PASS F03 (sample [sample] [audio].mp3 54621 B)
+run 3: history ["sampleMP3 · 53.3 KiB · 2026/12/5 22:23:08SHA-256 68488e61fe9c…Edit tagsVerifyOpen","sampleVideo · 514.3 KiB · 2026/12/5 22:23:07SHA-256 380e014a4dd0…Edit tagsVerifyOpen","masterVideo · 947.9 KiB · 2026/12/5 22:23:03SHA-256 5a9a71138a9d…Edit tagsVerifyOpen"]
+  PASS F04 mp4 preview (video 0.18->2.10s; buttons: Save tags Cancel Close Pause preview)
+  PASS F04 webm direct (video 0.42->2.34s; buttons: Save tags Cancel Close Pause preview)
+  PASS F04 mp3 direct (audio 0.42->2.33s; buttons: Save tags Cancel Close Pause preview)
+
+--- actions (run 3) ---
+run 3: actions: reset app data and launch
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS Actions inspect_media ({"title":"master","formats":2,"untrusted":true})
+  PASS Actions download_media progress and file ({"file":"master [master] [900].mp4","size":970621,"sha256":"5a9a71138a9df6b05b12ca379a09e7694b6290d7ef7d2cb5efc5112ff4d45961","percents":[0,0,0,0,5,5,17,16.8,29)
+  PASS Actions download_audio mp3 ({"file":"sample [sample] [audio].mp3","size":54621,"sha256":"68488e61fe9ce51a87ad0e70052f9ebe720adbf8c8662222c92aa0cd87f1a002"})
+  PASS Actions open_download ({"kind":"video","url":"/api/play/9811b258-81ba-4ae4-a9b2-3f001ac69c0d","preview":true,"sha256":"5a9a71138a9df6b05b12ca379a09e7694b6290d7ef7d2cb5efc5112ff4d45961)
+  PASS Actions reject a missing url ({"code":"bad_args"})
+  PASS Actions reject an unknown argument ({"code":"bad_args"})
+  PASS Actions reject a non-http url ({"code":"bad_args"})
+  PASS Actions report an unknown download id ({"code":"failed"})
+  PASS Actions cancel stops the download ({"percents":[0,0,0,0,4,3.8,7,6.6],"job":"cancelled","partial":["master [master] [3000].mp4.part","master [master] [3000].mp4.part-Frag2.part","master [master] [)
+  webs: ["backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","desktop                            desktop  -                                0       Dopame","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS Actions downloads persist across a restart ({"entries":["action audioMP3 · 53.3 KiB · 2026/12/5 22:23:39SHA-256 68488e61fe9c…Edit tagsVerifyOpen","action videoVideo · 947.9 KiB · 2026/12/5 22:23:37SHA-256)
+
+--- n01 (run 3) ---
+n01: reset app data and launch
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+n01: download at 5%, closing the app
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS N01 interrupted task survives restart ({"row":"master, Video · Interrupted · 41.3%","percent":5})
+  PASS N01 resume completes once ({"saved":"Saved /home/tester/.local/share/acde/apps/ytdlp/downloads/master [master] [900].mp4 (947.9 KiB)","file":"master [master] [900].mp4","size":970621,"his)
+
+--- extras (run 3) ---
+run 3: extras: reset app data and launch
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS Extras prepare two downloads ({"videoName":"sample [sample] [webm].webm","mp3Name":"sample [sample] [audio].mp3"})
+  PASS N02 tags saved and trimmed ({"videoTags":["工作","my tag","测试"],"mp3Tags":["=1+1"]})
+  PASS N02 filter by tag ({"rows":["sampleMP3 · 53.3 KiB · 2026/12/5 22:24:25=1+1SHA-256 68488e61fe9c…Edit tagsVerifyOpen","sampleVideo · 514.3 KiB · 2026/12/5 22:24:24工作my tag测试SHA-256 )
+  PASS N03 integrity detects change and loss ({"matched":"Matched 380e014a4dd0…","changed":"Changed: recorded 380e014a4dd0…, file 422e3cbd9ee6…","missing":"File missing","restored":"Matched 380e014a4dd0…",")
+  PASS N04 CSV saved and verified ({"file":"/home/tester/ytdlp-history.csv","rows":2,"bom":true,"crlf":true})
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS N02/N04 data survives a restart ({"tags":["=1+1","工作","my tag","测试"],"options":["All tags","=1+1","测试","工作","my tag"]})
+
+--- online (run 3) ---
+run 3: online: reset app data and launch
+  webs: ["desktop                            desktop  -                                0       Dopame","backend:wallpaper-acompositor-1#1  app      backend:wallpaper-acompositor-1  1       Dopame wallpaper","ytdlp#1                            app      ytdlp                            1       yt-dlp","locked: no"]
+  PASS Online licensed media ({"title":"Big_Buck_Bunny_360_10s_1MB","file":"Big_Buck_Bunny_360_10s_1MB [Big_Buck_Bunny_360_10s_1MB] [mp4].mp4","size":991017,"sha256":"77145c94c11f37542074991)
+recording: /home/lora/work/acceptance-de5e899/evidence/guest-run.mp4
+
+summary: 78 passed, 0 failed, 0 blocked -> /home/lora/work/acceptance-de5e899/evidence/summary.json
+== e2e exit 0 2026-12-05T22:25:06+08:00 ==

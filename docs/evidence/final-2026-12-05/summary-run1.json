@@ -1,0 +1,353 @@
+{
+  "run": 1,
+  "at": "2026-12-05T14:20:38.684Z",
+  "scenarios": [
+    {
+      "run": 1,
+      "scenario": "core",
+      "results": [
+        {
+          "name": "F01 formats",
+          "ok": true,
+          "value": {
+            "title": "master",
+            "options": [
+              "3000 · mp4 · 720p",
+              "900 · mp4 · 360p",
+              "All tags"
+            ]
+          }
+        },
+        {
+          "name": "F02 progress and video",
+          "ok": true,
+          "value": {
+            "percents": [
+              0,
+              5,
+              28.7,
+              32,
+              41.3,
+              53.6,
+              65.6,
+              78.4,
+              81.6,
+              91,
+              100
+            ],
+            "file": "master [master] [900].mp4",
+            "size": 970621,
+            "res": "640x360"
+          }
+        },
+        {
+          "name": "F02b webm download",
+          "ok": true,
+          "value": {
+            "file": "sample [sample] [webm].webm",
+            "size": 526598
+          }
+        },
+        {
+          "name": "F03 mp3",
+          "ok": true,
+          "value": {
+            "file": "sample [sample] [audio].mp3",
+            "size": 54621,
+            "format": "mp3"
+          }
+        },
+        {
+          "name": "F04 mp4 preview",
+          "ok": true,
+          "value": {
+            "entry": "masterVideo · 947.9 KiB · 2026/12/5 22:18:37SHA-256 5a9a71138a9d…Edit tagsVerifyOpen",
+            "seconds": [
+              0.15466666666666667,
+              2.069333333333337
+            ],
+            "buttons": "Save tags Cancel Close Pause preview"
+          }
+        },
+        {
+          "name": "F04 webm direct",
+          "ok": true,
+          "value": {
+            "entry": "sampleVideo · 514.3 KiB · 2026/12/5 22:18:41SHA-256 380e014a4dd0…Edit tagsVerifyOpen",
+            "seconds": [
+              0.4293333333333332,
+              2.3386666666666684
+            ],
+            "buttons": "Save tags Cancel Close Pause preview"
+          }
+        },
+        {
+          "name": "F04 mp3 direct",
+          "ok": true,
+          "value": {
+            "entry": "sampleMP3 · 53.3 KiB · 2026/12/5 22:18:43SHA-256 68488e61fe9c…Edit tagsVerifyOpen",
+            "seconds": [
+              0.4186666666666667,
+              2.3466666666666667
+            ],
+            "buttons": "Save tags Cancel Close Pause preview"
+          }
+        }
+      ]
+    },
+    {
+      "run": 1,
+      "scenario": "actions",
+      "results": [
+        {
+          "name": "Actions inspect_media",
+          "ok": true,
+          "value": {
+            "title": "master",
+            "formats": 2,
+            "untrusted": true
+          }
+        },
+        {
+          "name": "Actions download_media progress and file",
+          "ok": true,
+          "value": {
+            "file": "master [master] [900].mp4",
+            "size": 970621,
+            "sha256": "5a9a71138a9df6b05b12ca379a09e7694b6290d7ef7d2cb5efc5112ff4d45961",
+            "percents": [
+              0,
+              0,
+              0,
+              0,
+              5,
+              5,
+              17,
+              16.8,
+              29,
+              28.7,
+              32,
+              32,
+              41,
+              41.3,
+              54,
+              53.6,
+              66,
+              65.6,
+              69,
+              68.9,
+              78,
+              78.4,
+              82,
+              81.6,
+              77,
+              76.5,
+              91,
+              91,
+              100,
+              100
+            ]
+          }
+        },
+        {
+          "name": "Actions download_audio mp3",
+          "ok": true,
+          "value": {
+            "file": "sample [sample] [audio].mp3",
+            "size": 54621,
+            "sha256": "68488e61fe9ce51a87ad0e70052f9ebe720adbf8c8662222c92aa0cd87f1a002"
+          }
+        },
+        {
+          "name": "Actions open_download",
+          "ok": true,
+          "value": {
+            "kind": "video",
+            "url": "/api/play/290618ae-ba07-45be-a1ed-23ff86e1466e",
+            "preview": true,
+            "sha256": "5a9a71138a9df6b05b12ca379a09e7694b6290d7ef7d2cb5efc5112ff4d45961"
+          }
+        },
+        {
+          "name": "Actions reject a missing url",
+          "ok": true,
+          "value": {
+            "code": "bad_args"
+          }
+        },
+        {
+          "name": "Actions reject an unknown argument",
+          "ok": true,
+          "value": {
+            "code": "bad_args"
+          }
+        },
+        {
+          "name": "Actions reject a non-http url",
+          "ok": true,
+          "value": {
+            "code": "bad_args"
+          }
+        },
+        {
+          "name": "Actions report an unknown download id",
+          "ok": true,
+          "value": {
+            "code": "failed"
+          }
+        },
+        {
+          "name": "Actions cancel stops the download",
+          "ok": true,
+          "value": {
+            "percents": [
+              0,
+              0,
+              0,
+              0,
+              4,
+              3.8,
+              7,
+              6.6
+            ],
+            "job": "cancelled",
+            "partial": [
+              "master [master] [3000].mp4.part",
+              "master [master] [3000].mp4.part-Frag2.part",
+              "master [master] [3000].mp4.ytdl"
+            ]
+          }
+        },
+        {
+          "name": "Actions downloads persist across a restart",
+          "ok": true,
+          "value": {
+            "entries": [
+              "action audioMP3 · 53.3 KiB · 2026/12/5 22:19:13SHA-256 68488e61fe9c…Edit tagsVerifyOpen",
+              "action videoVideo · 947.9 KiB · 2026/12/5 22:19:11SHA-256 5a9a71138a9d…Edit tagsVerifyOpen"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "run": 1,
+      "scenario": "n01",
+      "results": [
+        {
+          "name": "N01 interrupted task survives restart",
+          "ok": true,
+          "value": {
+            "row": "master, Video · Interrupted · 41.3%",
+            "percent": 5
+          }
+        },
+        {
+          "name": "N01 resume completes once",
+          "ok": true,
+          "value": {
+            "saved": "Saved /home/tester/.local/share/acde/apps/ytdlp/downloads/master [master] [900].mp4 (947.9 KiB)",
+            "file": "master [master] [900].mp4",
+            "size": 970621,
+            "history": 1
+          }
+        }
+      ]
+    },
+    {
+      "run": 1,
+      "scenario": "extras",
+      "results": [
+        {
+          "name": "Extras prepare two downloads",
+          "ok": true,
+          "value": {
+            "videoName": "sample [sample] [webm].webm",
+            "mp3Name": "sample [sample] [audio].mp3"
+          }
+        },
+        {
+          "name": "N02 tags saved and trimmed",
+          "ok": true,
+          "value": {
+            "videoTags": [
+              "工作",
+              "my tag",
+              "测试"
+            ],
+            "mp3Tags": [
+              "=1+1"
+            ]
+          }
+        },
+        {
+          "name": "N02 filter by tag",
+          "ok": true,
+          "value": {
+            "rows": [
+              "sampleMP3 · 53.3 KiB · 2026/12/5 22:20:00=1+1SHA-256 68488e61fe9c…Edit tagsVerifyOpen",
+              "sampleVideo · 514.3 KiB · 2026/12/5 22:19:58工作my tag测试SHA-256 380e014a4dd0…Edit tagsVerifyOpen"
+            ]
+          }
+        },
+        {
+          "name": "N03 integrity detects change and loss",
+          "ok": true,
+          "value": {
+            "matched": "Matched 380e014a4dd0…",
+            "changed": "Changed: recorded 380e014a4dd0…, file 422e3cbd9ee6…",
+            "missing": "File missing",
+            "restored": "Matched 380e014a4dd0…",
+            "sha256": "380e014a4dd024f62a4c0069c9aeab04ef7a0e5ee2cb06aa06e67434c34c213a"
+          }
+        },
+        {
+          "name": "N04 CSV saved and verified",
+          "ok": true,
+          "value": {
+            "file": "/home/tester/ytdlp-history.csv",
+            "rows": 2,
+            "bom": true,
+            "crlf": true
+          }
+        },
+        {
+          "name": "N02/N04 data survives a restart",
+          "ok": true,
+          "value": {
+            "tags": [
+              "=1+1",
+              "工作",
+              "my tag",
+              "测试"
+            ],
+            "options": [
+              "All tags",
+              "=1+1",
+              "测试",
+              "工作",
+              "my tag"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "run": 1,
+      "scenario": "online",
+      "results": [
+        {
+          "name": "Online licensed media",
+          "ok": true,
+          "value": {
+            "title": "Big_Buck_Bunny_360_10s_1MB",
+            "file": "Big_Buck_Bunny_360_10s_1MB [Big_Buck_Bunny_360_10s_1MB] [mp4].mp4",
+            "size": 991017,
+            "sha256": "77145c94c11f3754207499158df22406e1fe7635553c1c86dc5e881dfeb32016",
+            "url": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4"
+          }
+        }
+      ]
+    }
+  ]
+}

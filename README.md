@@ -4,9 +4,9 @@
 应用 ID 为 `ytdlp`。用户在应用内输入媒体地址，查看标题与可选格式，下载视频
 或 MP3，并在下载历史中播放已下载的文件。
 
-> 状态：四项核心功能与总管操作/调用已实现并有实际验收证据。四项新增功能
-> 已批准，N01、N02、N03 与 N04 均已实现。本 README 按官方模板建立，
-> 全部功能完成后统一完善。
+> 状态：四项核心功能、总管操作/调用与四项新增功能均已实现。最终验收对象为
+> `de5e899` 的 CI 产物，在 Dopame OS 客户机中通过系统应用入口启动，连续三轮
+> 通过 78/78 项检查。见 [docs/final-acceptance.md](docs/final-acceptance.md)。
 
 ## 原项目
 
@@ -150,10 +150,12 @@ acdev dev
 
 验证状态：
 
-- `acdev action` 在 acdev 1.2.3 的 dev 运行时实际调用通过。
-- 客户机运行时（acdevd 0.5.0）不提供 `action` 操作，客户机内调用为
-  **BLOCKED**，不以开发环境结果代替客户机验收。
-- 记录：[docs/evidence/actions-2026-12-03.md](docs/evidence/actions-2026-12-03.md)。
+- 4 个 Action 在客户机内经官方会话路由（`acdev action --session vm`）实际调用
+  通过；请求由 `system-agent` 按开发者模式规则自动批准并写入审计，未使用
+  调试接口、模拟分发或审批绕过。人工交互审批未验证。
+- 三轮验收共 33 次 `app.operate` 分发，全部 `verdict=granted by=rule rule=33`；
+  参数校验、实时进度、取消与重启持久化均有实测结果。
+- 记录：[docs/final-acceptance.md](docs/final-acceptance.md)。
 
 ## 新增功能
 
@@ -193,7 +195,8 @@ yt-dlp 从 `.part` 文件续传。
 
 自动化：`e2e/jobs.e2e.ts`（2 项，覆盖排队、取消与重复恢复拒绝）与
 `tests/jobs.test.js`（13 项，覆盖中断转换、清理边界、重复恢复与损坏文件）。
-客户机重启恢复的桌面回归因验证主机不可达标记为 BLOCKED，见「已知限制」。
+客户机内中断、重启与恢复的桌面回归已在三轮验收中通过（N01 2/2），见
+[docs/final-acceptance.md](docs/final-acceptance.md)。
 
 ### N02：下载历史自定义标签管理
 
@@ -287,16 +290,13 @@ Excel 打开。
 
 ## 已知限制
 
-- 客户机运行时 acdevd 0.5.0 不提供 `action` 操作，客户机内 Actions 调用
-  无法验证，状态 BLOCKED。
+- acdevd 0.5.0 的调试接口不提供 `action` 操作；客户机 Actions 通过桌面会话的
+  官方分发路径（`acdev action --session vm`）调用，不经过该调试接口。
 - acdev 1.2.3 dev 运行时偶发不发送响应流结束信号；页面与 Actions 按
   `Content-Length` 结束读取。原因与复现见
   [docs/minimal-validation.md](docs/minimal-validation.md)。
 - 官方 `acdev test --vm` 仍受上游 issue 阻塞；客户机验收使用独立的 VNC
   登录适配层。
-- N01 的客户机重启恢复桌面回归为 BLOCKED：验证主机 `100.104.245.49` SSH
-  连接超时，本机为 arm64 且没有可用的 Dopame OS 镜像。主机自动化覆盖状态
-  转换、清理与恢复接口；客户机内 SIGTERM 重启后的续传仍待补跑。
 
 ## 版本与变更
 

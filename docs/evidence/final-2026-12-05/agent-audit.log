@@ -1,0 +1,217 @@
+12月 05 19:06:41 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000002 request=download-1 uid=1001 op=ime.download verdict=done by=rule rule=35
+12月 05 19:21:51 dopame acdes[3431]: 35835.838 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-1)
+12月 05 19:21:51 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000003 request=operate-1 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 19:23:54 dopame acdes[3431]: 158645.907 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-2)
+12月 05 19:23:54 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000004 request=operate-2 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 19:24:12 dopame acdes[3431]: 176862.340 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_audio","risk_kind":"risky"} (operate-3)
+12月 05 19:24:12 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000005 request=operate-3 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 19:24:34 dopame acdes[3431]: 199182.982 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-4)
+12月 05 19:24:34 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000006 request=operate-4 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 19:25:11 dopame acdes[3431]: 236004.229 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-5)
+12月 05 19:25:11 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000007 request=operate-5 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 19:25:11 dopame acdes[3431]: 236155.417 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-6)
+12月 05 19:25:11 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000008 request=operate-6 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 19:25:12 dopame acdes[3431]: 237082.486 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-7)
+12月 05 19:25:12 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000009 request=operate-7 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 19:25:35 dopame acdes[3431]: 259516.890 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-8)
+12月 05 19:25:35 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000010 request=operate-8 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 19:25:53 dopame acdes[3431]: 277924.150 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-9)
+12月 05 19:25:53 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000011 request=operate-9 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 19:28:22 dopame acdes[3431]: 427228.115 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-10)
+12月 05 19:28:22 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000012 request=operate-10 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 19:28:46 dopame acdes[3431]: 450775.473 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-11)
+12月 05 19:28:46 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000013 request=operate-11 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 19:32:52 dopame acdes[3431]: 696383.077 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-12)
+12月 05 19:32:52 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000014 request=operate-12 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:15:08 dopame acdes[10720]: 4237.286 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-1)
+12月 05 20:15:08 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000015 request=operate-1 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:15:09 dopame acdes[10720]: 5155.551 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-2)
+12月 05 20:15:09 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000016 request=operate-2 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:15:14 dopame acdes[10720]: 10899.010 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_audio","risk_kind":"risky"} (operate-3)
+12月 05 20:15:14 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000017 request=operate-3 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:15:15 dopame acdes[10720]: 11831.485 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-4)
+12月 05 20:15:15 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000018 request=operate-4 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:15:15 dopame acdes[10720]: 11949.694 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-5)
+12月 05 20:15:15 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000019 request=operate-5 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:15:15 dopame acdes[10720]: 12065.192 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-6)
+12月 05 20:15:15 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000020 request=operate-6 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:15:16 dopame acdes[10720]: 12179.670 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-7)
+12月 05 20:15:16 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000021 request=operate-7 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:15:16 dopame acdes[10720]: 12297.660 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-8)
+12月 05 20:15:16 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000022 request=operate-8 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:16:42 dopame acdes[10720]: 99011.453 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-9)
+12月 05 20:16:42 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000023 request=operate-9 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:17:41 dopame acdes[12267]: 4788.915 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-1)
+12月 05 20:17:41 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000024 request=operate-1 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:17:42 dopame acdes[12267]: 5782.415 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-2)
+12月 05 20:17:42 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000025 request=operate-2 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:17:49 dopame acdes[12267]: 12351.325 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_audio","risk_kind":"risky"} (operate-3)
+12月 05 20:17:49 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000026 request=operate-3 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:17:50 dopame acdes[12267]: 13505.387 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-4)
+12月 05 20:17:50 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000027 request=operate-4 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:17:51 dopame acdes[12267]: 14468.836 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-5)
+12月 05 20:17:51 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000028 request=operate-5 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:17:51 dopame acdes[12267]: 14586.666 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-6)
+12月 05 20:17:51 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000029 request=operate-6 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:17:51 dopame acdes[12267]: 14706.057 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-7)
+12月 05 20:17:51 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000030 request=operate-7 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:17:51 dopame acdes[12267]: 14825.340 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-8)
+12月 05 20:17:51 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000031 request=operate-8 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:17:52 dopame acdes[12267]: 14936.652 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-9)
+12月 05 20:17:52 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000032 request=operate-9 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:29:15 dopame acdes[13810]: 582090.601 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-1)
+12月 05 20:29:15 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000033 request=operate-1 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:29:16 dopame acdes[13810]: 583125.992 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-2)
+12月 05 20:29:16 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000034 request=operate-2 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:29:23 dopame acdes[13810]: 589750.880 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_audio","risk_kind":"risky"} (operate-3)
+12月 05 20:29:23 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000035 request=operate-3 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:29:24 dopame acdes[13810]: 590899.971 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-4)
+12月 05 20:29:24 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000036 request=operate-4 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:29:25 dopame acdes[13810]: 591865.375 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-5)
+12月 05 20:29:25 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000037 request=operate-5 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:29:25 dopame acdes[13810]: 591974.497 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-6)
+12月 05 20:29:25 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000038 request=operate-6 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:29:25 dopame acdes[13810]: 592094.348 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-7)
+12月 05 20:29:25 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000039 request=operate-7 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:29:25 dopame acdes[13810]: 592214.224 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-8)
+12月 05 20:29:25 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000040 request=operate-8 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:29:26 dopame acdes[13810]: 592330.405 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-9)
+12月 05 20:29:26 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000041 request=operate-9 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:30:43 dopame acdes[13810]: 669879.643 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-10)
+12月 05 20:30:43 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000042 request=operate-10 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:30:44 dopame acdes[13810]: 670933.953 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-11)
+12月 05 20:30:44 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000043 request=operate-11 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 20:34:03 dopame acdes[13810]: 869267.049 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-12)
+12月 05 20:34:03 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000044 request=operate-12 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:09:59 dopame acdes[35018]: 40974.644 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-1)
+12月 05 22:09:59 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000045 request=operate-1 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:10:00 dopame acdes[35018]: 41988.625 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-2)
+12月 05 22:10:00 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000046 request=operate-2 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:10:07 dopame acdes[35018]: 48583.116 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_audio","risk_kind":"risky"} (operate-3)
+12月 05 22:10:07 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000047 request=operate-3 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:10:08 dopame acdes[35018]: 49751.596 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-4)
+12月 05 22:10:08 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000048 request=operate-4 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:10:09 dopame acdes[35018]: 50807.891 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-5)
+12月 05 22:10:09 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000049 request=operate-5 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:10:09 dopame acdes[35018]: 50925.839 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-6)
+12月 05 22:10:09 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000050 request=operate-6 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:10:09 dopame acdes[35018]: 51039.992 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-7)
+12月 05 22:10:09 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000051 request=operate-7 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:10:09 dopame acdes[35018]: 51159.124 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-8)
+12月 05 22:10:09 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000052 request=operate-8 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:10:09 dopame acdes[35018]: 51270.972 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-9)
+12月 05 22:10:09 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000053 request=operate-9 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:11:27 dopame acdes[35018]: 129089.954 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-10)
+12月 05 22:11:27 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000054 request=operate-10 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:11:28 dopame acdes[35018]: 130184.199 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-11)
+12月 05 22:11:28 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000055 request=operate-11 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:12:12 dopame acdes[35018]: 173943.103 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-12)
+12月 05 22:12:12 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000056 request=operate-12 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:12:13 dopame acdes[35018]: 174966.635 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-13)
+12月 05 22:12:13 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000057 request=operate-13 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:12:20 dopame acdes[35018]: 181559.763 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_audio","risk_kind":"risky"} (operate-14)
+12月 05 22:12:20 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000058 request=operate-14 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:12:21 dopame acdes[35018]: 182702.132 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-15)
+12月 05 22:12:21 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000059 request=operate-15 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:12:22 dopame acdes[35018]: 183609.025 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-16)
+12月 05 22:12:22 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000060 request=operate-16 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:12:22 dopame acdes[35018]: 183722.870 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-17)
+12月 05 22:12:22 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000061 request=operate-17 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:12:22 dopame acdes[35018]: 183843.130 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-18)
+12月 05 22:12:22 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000062 request=operate-18 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:12:22 dopame acdes[35018]: 183961.324 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-19)
+12月 05 22:12:22 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000063 request=operate-19 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:12:22 dopame acdes[35018]: 184080.741 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-20)
+12月 05 22:12:22 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000064 request=operate-20 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:13:40 dopame acdes[35018]: 261886.792 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-21)
+12月 05 22:13:40 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000065 request=operate-21 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:13:41 dopame acdes[35018]: 262975.822 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-22)
+12月 05 22:13:41 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000066 request=operate-22 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:14:25 dopame acdes[35018]: 306748.626 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-23)
+12月 05 22:14:25 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000067 request=operate-23 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:14:26 dopame acdes[35018]: 307765.761 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-24)
+12月 05 22:14:26 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000068 request=operate-24 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:14:32 dopame acdes[35018]: 314387.488 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_audio","risk_kind":"risky"} (operate-25)
+12月 05 22:14:33 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000069 request=operate-25 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:14:34 dopame acdes[35018]: 315555.605 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-26)
+12月 05 22:14:34 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000070 request=operate-26 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:14:35 dopame acdes[35018]: 316446.349 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-27)
+12月 05 22:14:35 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000071 request=operate-27 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:14:35 dopame acdes[35018]: 316610.018 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-28)
+12月 05 22:14:35 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000072 request=operate-28 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:14:35 dopame acdes[35018]: 316735.520 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-29)
+12月 05 22:14:35 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000073 request=operate-29 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:14:35 dopame acdes[35018]: 316876.553 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-30)
+12月 05 22:14:35 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000074 request=operate-30 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:14:35 dopame acdes[35018]: 317037.214 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-31)
+12月 05 22:14:35 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000075 request=operate-31 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:15:53 dopame acdes[35018]: 394889.968 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-32)
+12月 05 22:15:53 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000076 request=operate-32 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:15:54 dopame acdes[35018]: 395927.676 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-33)
+12月 05 22:15:54 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000077 request=operate-33 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:19:05 dopame acdes[46737]: 40633.217 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-1)
+12月 05 22:19:05 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000078 request=operate-1 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:19:06 dopame acdes[46737]: 41633.248 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-2)
+12月 05 22:19:06 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000079 request=operate-2 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:19:13 dopame acdes[46737]: 48254.571 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_audio","risk_kind":"risky"} (operate-3)
+12月 05 22:19:13 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000080 request=operate-3 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:19:14 dopame acdes[46737]: 49428.823 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-4)
+12月 05 22:19:14 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000081 request=operate-4 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:19:15 dopame acdes[46737]: 50368.919 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-5)
+12月 05 22:19:15 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000082 request=operate-5 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:19:15 dopame acdes[46737]: 50483.700 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-6)
+12月 05 22:19:15 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000083 request=operate-6 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:19:15 dopame acdes[46737]: 50597.166 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-7)
+12月 05 22:19:15 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000084 request=operate-7 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:19:15 dopame acdes[46737]: 50717.052 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-8)
+12月 05 22:19:15 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000085 request=operate-8 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:19:15 dopame acdes[46737]: 50834.139 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-9)
+12月 05 22:19:15 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000086 request=operate-9 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:20:33 dopame acdes[46737]: 128480.231 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-10)
+12月 05 22:20:33 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000087 request=operate-10 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:20:34 dopame acdes[46737]: 129578.882 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-11)
+12月 05 22:20:34 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000088 request=operate-11 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:21:18 dopame acdes[46737]: 173879.456 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-12)
+12月 05 22:21:18 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000089 request=operate-12 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:21:19 dopame acdes[46737]: 174929.033 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-13)
+12月 05 22:21:19 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000090 request=operate-13 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:21:26 dopame acdes[46737]: 181550.686 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_audio","risk_kind":"risky"} (operate-14)
+12月 05 22:21:26 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000091 request=operate-14 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:21:27 dopame acdes[46737]: 182699.883 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-15)
+12月 05 22:21:27 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000092 request=operate-15 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:21:28 dopame acdes[46737]: 183554.510 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-16)
+12月 05 22:21:28 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000093 request=operate-16 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:21:28 dopame acdes[46737]: 183663.219 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-17)
+12月 05 22:21:28 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000094 request=operate-17 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:21:28 dopame acdes[46737]: 183776.435 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-18)
+12月 05 22:21:28 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000095 request=operate-18 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:21:28 dopame acdes[46737]: 183886.999 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-19)
+12月 05 22:21:28 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000096 request=operate-19 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:21:28 dopame acdes[46737]: 184001.559 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-20)
+12月 05 22:21:28 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000097 request=operate-20 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:22:46 dopame acdes[46737]: 261738.493 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-21)
+12月 05 22:22:46 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000098 request=operate-21 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:22:47 dopame acdes[46737]: 262821.112 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-22)
+12月 05 22:22:47 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000099 request=operate-22 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:23:31 dopame acdes[46737]: 306551.944 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-23)
+12月 05 22:23:31 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000100 request=operate-23 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:23:32 dopame acdes[46737]: 307558.866 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-24)
+12月 05 22:23:32 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000101 request=operate-24 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:23:38 dopame acdes[46737]: 314165.812 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_audio","risk_kind":"risky"} (operate-25)
+12月 05 22:23:38 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000102 request=operate-25 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:23:40 dopame acdes[46737]: 315325.039 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-26)
+12月 05 22:23:40 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000103 request=operate-26 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:23:41 dopame acdes[46737]: 316299.721 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-27)
+12月 05 22:23:41 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000104 request=operate-27 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:23:41 dopame acdes[46737]: 316419.686 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-28)
+12月 05 22:23:41 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000105 request=operate-28 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:23:41 dopame acdes[46737]: 316530.966 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-29)
+12月 05 22:23:41 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000106 request=operate-29 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:23:41 dopame acdes[46737]: 316645.072 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"open_download","risk_kind":"risky"} (operate-30)
+12月 05 22:23:41 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000107 request=operate-30 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:23:41 dopame acdes[46737]: 316752.468 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-31)
+12月 05 22:23:41 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000108 request=operate-31 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:24:58 dopame acdes[46737]: 394143.096 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-32)
+12月 05 22:24:58 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000109 request=operate-32 uid=1001 op=app.operate verdict=granted by=rule rule=33
+12月 05 22:25:00 dopame acdes[46737]: 395259.894 I main acde_manager::server::system::power: the system agent is asked for "app.operate" {"app":"ytdlp","action":"download_media","risk_kind":"risky"} (operate-33)
+12月 05 22:25:00 dopame acdes-system-agent[403]: system_agent::server: audit id=a-2026-12-05-000110 request=operate-33 uid=1001 op=app.operate verdict=granted by=rule rule=33

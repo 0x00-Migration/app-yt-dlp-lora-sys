@@ -239,7 +239,7 @@ ACDEV_VM_TRANSPORT=tcp bun e2e/vm/desktop-vm.mjs --tag v0.1.0 --runs 1
 | 四项核心功能正式验收记录 | PASS | `docs/core-acceptance.md`：主机 17/17 连续 2 轮，客户机连续 3 次 21/21 |
 | 总管操作（语义化界面） | PASS | `acdev inspect` 语义树 + `acdev act` 完成解析与 MP3 下载，见 `docs/evidence/actions-2026-12-03.md` |
 | 总管调用（Actions） | PASS | 4 个 Action 真实调用；`bad_args`、进度与取消；5 项测试连续 3 轮通过 |
-| 客户机内 Actions 调用 | BLOCKED | 客户机运行时（acdevd 0.5.0）返回 `no op action in a single-app session` |
+| 客户机内 Actions 调用 | PASS | 2026-12-05：`acdev action --session vm` 经 system-agent 分发，33 次全部批准；见 `docs/final-acceptance.md` |
 | v0.1.1 发布 | 取消 | 按新发布策略不立即发版 |
 | CI 主机级集成测试 | PASS | run 47129819221：17 passed，0 failed（acdev 1.2.3） |
 | CI 桌面 E2E | BLOCKED | `desktop-e2e.yml` 已加入；self-hosted runner 未注册，仓库权限为 WRITE，需管理员 |

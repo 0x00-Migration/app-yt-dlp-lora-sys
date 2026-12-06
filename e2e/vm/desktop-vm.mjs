@@ -165,6 +165,10 @@ function downloadRelease(tag) {
 
 function installPackageDir(dir) {
   if (!existsSync(join(dir, 'package.json'))) throw new Error(`package: ${dir} has no package.json`)
+  // vm push merges into an existing remote directory, so a stale tree from an
+  // earlier package would survive the copy and make the install differ from
+  // the artifact under test.
+  guest('rm -rf /tmp/ytdlp-release\n')
   log(`package: pushing ${dir}`)
   acdev(['vm', 'push', dir, '/tmp/ytdlp-release'], { timeout: 300_000 })
   const out = guestOut(`
