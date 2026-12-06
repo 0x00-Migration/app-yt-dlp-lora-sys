@@ -78,8 +78,9 @@ public/bin/{yt-dlp,ffmpeg,ffprobe}
 
 本应用没有随包的常驻服务，也没有需要现场安装的服务、数据库或消息队列。
 
-- 后端：Dopame OS 运行时启动的 Bun 进程。`listen` 由运行时改写为 unix
-  socket，没有 TCP 端口；页面用同源 `fetch('/api/…')` 访问。
+- 后端：Dopame OS 运行时启动的 Bun 进程。`listen` 由运行时改写为 AF_UNIX
+  套接字，路径由运行时在会话的 `XDG_RUNTIME_DIR` 下分配，没有 TCP 端口；
+  页面用同源 `fetch('/api/…')` 访问。
 - 外部程序：后端通过受控子进程调用随包 `yt-dlp`、`ffmpeg`、`ffprobe`，
   不连接应用自有的服务端。
 
