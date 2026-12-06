@@ -1,0 +1,11 @@
+2026-12-06T14:55:13+08:00
+Linux acam-lab-ThinkStation-P3-Tower-Gen-2 6.17.0-1033-oem #33-Ubuntu SMP PREEMPT_DYNAMIC Mon Aug 24 05:45:54 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+87fbad14fab4232c0da6dd66d7db4ed6bd09543172fd3dfcafb6ce9080f1c295  /home/lora/.local/share/acdev/vm/images/dopameos-20261205T020004Z-x86_64.qcow2
+13b4163eb14938e73b3f412cf75a033d7c443a9f2a951db4cccc6408e2c4248d  /home/lora/.local/share/acdev/vm/disk.base
+1.2.3
+sdk 1.2.3 (contract level 1)
+acdev 1.2.3 (contract level 1): /tmp/acdev123/rt/acdev

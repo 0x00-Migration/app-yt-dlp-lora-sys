@@ -3,6 +3,7 @@
 本记录是 Star Hunter 千星项目迁移挑战赛的最终验收依据。验收对象是合并后的
 `main`（`de5e899`）由 GitHub Actions 构建的完整应用包，安装在 acam-lab 的
 隔离 Dopame OS 客户机中，通过系统应用入口启动，连续运行三轮端到端测试。
+正式发布 v1.0.0 的产物从 GitHub Release 重新下载并复验，结果见第 8 节。
 
 本地自测结果不代表官方比赛评分。
 
@@ -196,6 +197,100 @@ GitHub Actions artifact 保留 30 天。过期后可按 run 47521918243 从同�
 
 ## 7. 版本状态
 
-`CHANGELOG.md` 已将 Unreleased 整理为 `[1.0.0] - 2026-12-06`。未创建 Tag
-或 Release；正式发版需项目负责人批准。发布产物从 GitHub Release 重新下载
-后，仍需在隔离客户机中完成三轮验收（78/78），结果另行记录。
+`CHANGELOG.md` 已将 Unreleased 整理为 `[1.0.0] - 2026-12-06`。经项目负责人
+批准，已创建 Tag `v1.0.0` 并发布 GitHub Release。发布产物从 Release 重新
+下载、校验并安装到隔离客户机，完成三轮验收（78/78，见第 8 节）。
+
+## 8. 正式发布 v1.0.0 验收
+
+发布对象与源码提交一致，发布包与此前验收包内容逐项一致，并在隔离客户机中
+连续三轮通过全部检查。
+
+### 8.1 发布对象
+
+| 项 | 值 |
+|---|---|
+| Release | https://github.com/0x00-Migration/app-yt-dlp-lora-sys/releases/tag/v1.0.0 |
+| 发布时间 | 2026-12-06T05:56:17Z，非草稿、非预发布 |
+| Tag | `v1.0.0`，附注标签，对象 `1979bc3bb8f5cb4a5d3711dca561b4528e61b785` |
+| 目标提交 | `b22aec12ce81db7b22beda3cc252e7aa8ab2b7a7`（`main` 封版提交） |
+| 构建工作流 | Release，run 47615368272，success |
+| 产物 | `ytdlp-v1.0.0-linux-x86_64.zip`，159,863,830 字节 |
+| 产物 SHA-256 | `1b0848b40f8e322ffe640951f17a1f2826edb496ca0405673b23a17c95edf81a` |
+| 校验文件 | `ytdlp-v1.0.0-linux-x86_64.zip.sha256`，96 字节，GitHub digest `a67ceb27ed7dfe6a201baf866161920313d3d80983e5edf1cc0db6917685ce0b` |
+| 发布说明 | 取自 `CHANGELOG.md` 的 `[1.0.0]` 段 |
+
+### 8.2 下载、校验与包内容
+
+在 acam-lab 上从 Release 重新下载两个资产，执行 `sha256sum -c` 成功。解压后
+共 13 个文件，生成 `package.sha256`。
+
+13 个文件与此前验收包（`de5e899`，`docs/evidence/final-2026-12-05/package.sha256`）
+逐项比对：两份清单规范化排序后 `diff` 无差异，即每个文件的路径与 SHA-256 都
+相同，不只是文件数量一致。客户机安装目录内重新计算的清单也与该清单一致。
+
+| 文件 | 文件 |
+|---|---|
+| `package.json` | `web/index.html` |
+| `backend/src/package.json` | `web/chunk-t6r3r1n8.js` |
+| `backend/src/server.js` | `web/bin/yt-dlp` |
+| `backend/src/acde-listen.js` | `web/bin/ffmpeg` |
+| `web/licenses/ffmpeg-LICENSE.txt` | `web/bin/ffprobe` |
+| `web/licenses/yt-dlp-LICENSE.txt` | `web/bin/SOURCES.md` |
+| `web/licenses/yt-dlp-THIRD_PARTY_LICENSES.txt` | |
+
+### 8.3 安装与启动
+
+应用包推送到客户机 `/home/tester/.local/share/acde/packages/ytdlp`，通过系统
+应用入口启动：`acdes open --app ytdlp`。每轮从空的应用数据目录开始。客户机
+环境：Dopame（内核 7.3.5-1-ackernel，x86_64），acdevd 0.5.0，acdes 0.2.1-ces.7。
+
+### 8.4 三轮结果
+
+| 轮次 | core | actions | n01 | extras | online | 合计 | 失败/阻塞/跳过 |
+|---|---|---|---|---|---|---|---|
+| run 1 | 7 | 10 | 2 | 6 | 1 | 26 | 0 / 0 / 0 |
+| run 2 | 7 | 10 | 2 | 6 | 1 | 26 | 0 / 0 / 0 |
+| run 3 | 7 | 10 | 2 | 6 | 1 | 26 | 0 / 0 / 0 |
+| 合计 | 21 | 30 | 6 | 18 | 3 | **78 PASS** | **0 / 0 / 0** |
+
+`summary.json` 记录 `passed=78`、`failed=0`、`blocked=0`、`failures=[]`、
+`blockedChecks=[]`；五组场景的每项检查全部执行，没有跳过项。
+
+四个 Action 在客户机内经官方会话路由（`acdev action --session vm`）调用，
+由 system-agent 审批并写入审计。本次运行审计 `a-2026-12-06-000001` 至
+`a-2026-12-06-000033` 共 33 次 `app.operate`，全部
+`verdict=granted by=rule rule=33`（开发者模式自动审批，非人工交互审批）。
+
+### 8.5 证据索引
+
+目录 `docs/evidence/release-v1.0.0/` 共 68 个文件，另附 `evidence.sha256`
+（69 个条目）；`sha256sum -c` 全部通过，敏感信息扫描无命中。
+
+| 类别 | 文件 |
+|---|---|
+| 截图 | `run1-*.png` … `run3-*.png` 共 57 张（每轮 19 张） |
+| 录像 | `guest-run.mp4`，3,982,360 字节，490.7 秒（三轮全程） |
+| 运行日志 | `run.log`（含资产校验、包清单、安装与三轮输出） |
+| 三轮结果 | `summary-run1.json`、`summary-run2.json`、`summary-run3.json`、`summary.json` |
+| 审批审计 | `agent-audit.log`（33 次 granted） |
+| 环境与进程 | `environment-host.txt`、`guest-environment.txt`、`guest-app-processes.txt` |
+| 文件校验 | `package.sha256`、`evidence.sha256` |
+
+### 8.6 复现命令
+
+```sh
+# 1. 下载并校验发布包
+gh release download v1.0.0 -R 0x00-Migration/app-yt-dlp-lora-sys \
+  -p 'ytdlp-v1.0.0-linux-x86_64.zip*'
+sha256sum -c ytdlp-v1.0.0-linux-x86_64.zip.sha256
+unzip -q ytdlp-v1.0.0-linux-x86_64.zip -d package
+# 与本记录第 8.2 节的 13 文件清单逐项比对
+cp docs/evidence/release-v1.0.0/package.sha256 package/
+(cd package && sha256sum -c package.sha256)
+
+# 2. 客户机三轮 E2E（VM 已启动并可达测试媒体服务）
+cd <checkout at v1.0.0>
+ACDEV_RUNTIME=<acdev runtime> VM_E2E_EVIDENCE=<evidence dir> \
+  bun e2e/vm/desktop-vm.mjs --package package --runs 3 --record
+```

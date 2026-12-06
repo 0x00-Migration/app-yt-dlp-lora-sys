@@ -4,10 +4,12 @@
 应用 ID 为 `ytdlp`。用户在应用内输入媒体地址，查看标题与可选格式，下载视频
 或 MP3，并在下载历史中播放已下载的文件。
 
-> 状态：四项核心功能、总管操作/调用与四项新增功能均已实现。最终验收对象为
-> `de5e899` 的 CI 产物，在 Dopame OS 客户机中通过系统应用入口启动，连续三轮
-> 通过 78/78 项检查。封版版本 v1.0.0 对应的最终 main 构建产物与验收包内容
-> 一致（13 个文件哈希相同）。见 [docs/final-acceptance.md](docs/final-acceptance.md)。
+> 状态：四项核心功能、总管操作/调用与四项新增功能均已实现，正式版本
+> [v1.0.0](https://github.com/0x00-Migration/app-yt-dlp-lora-sys/releases/tag/v1.0.0)
+> 已发布。最终验收对象为 `de5e899` 的 CI 产物，在 Dopame OS 客户机中通过
+> 系统应用入口启动，连续三轮通过 78/78 项检查。v1.0.0 的 Release 产物重新
+> 下载后与此前验收包逐文件一致（13 个文件哈希相同），并在客户机中复验三轮
+> 78/78。见 [docs/final-acceptance.md](docs/final-acceptance.md)。
 
 ## 原项目
 
@@ -165,7 +167,8 @@ acdev dev
   通过；请求由 `system-agent` 按开发者模式规则自动批准并写入审计，未使用
   调试接口、模拟分发或审批绕过。人工交互审批未验证。
 - 三轮验收共 33 次 `app.operate` 分发，全部 `verdict=granted by=rule rule=33`；
-  参数校验、实时进度、取消与重启持久化均有实测结果。
+  参数校验、实时进度、取消与重启持久化均有实测结果。v1.0.0 发布包复验同样
+  33 次全部 granted（见 [docs/final-acceptance.md](docs/final-acceptance.md) 第 8 节）。
 - 记录：[docs/final-acceptance.md](docs/final-acceptance.md)。
 
 ## 新功能
@@ -309,11 +312,50 @@ Excel 打开。
 - 官方 `acdev test --vm` 仍受上游 issue 阻塞；客户机验收使用独立的 VNC
   登录适配层。
 
+## 正式发布
+
+正式版本 [v1.0.0](https://github.com/0x00-Migration/app-yt-dlp-lora-sys/releases/tag/v1.0.0)
+由 Tag `v1.0.0`（目标提交 `b22aec1`）经 Release 工作流构建并发布。
+
+| 项 | 值 |
+|---|---|
+| 下载 | https://github.com/0x00-Migration/app-yt-dlp-lora-sys/releases/tag/v1.0.0 |
+| 产物 | `ytdlp-v1.0.0-linux-x86_64.zip`，159,863,830 字节 |
+| SHA-256 | `1b0848b40f8e322ffe640951f17a1f2826edb496ca0405673b23a17c95edf81a` |
+| 校验文件 | `ytdlp-v1.0.0-linux-x86_64.zip.sha256` |
+
+安装方法（目标平台 Dopame OS Linux x86_64）：
+
+```sh
+gh release download v1.0.0 -R 0x00-Migration/app-yt-dlp-lora-sys \
+  -p 'ytdlp-v1.0.0-linux-x86_64.zip*'
+sha256sum -c ytdlp-v1.0.0-linux-x86_64.zip.sha256
+unzip -q ytdlp-v1.0.0-linux-x86_64.zip -d package
+# 方式一：把 package 目录放到包目录（默认 ~/.local/share/acde/packages/ytdlp）
+mkdir -p ~/.local/share/acde/packages && cp -a package ~/.local/share/acde/packages/ytdlp
+# 方式二：用 acdev 链接已构建的包目录
+acdev install ./package
+```
+
+安装后从桌面应用入口打开 `ytdlp`。本记录第 8 节的验收使用方式一：
+`acdes open --app ytdlp` 通过系统应用入口启动。
+
+可复现的自动化验收（客户机真实桌面，三轮）：
+
+```sh
+ACDEV_RUNTIME=<acdev runtime> VM_E2E_EVIDENCE=<evidence dir> \
+  bun e2e/vm/desktop-vm.mjs --package package --runs 3 --record
+```
+
+发布产物已在隔离 Dopame OS 客户机中安装、通过系统应用入口启动，并连续三轮
+通过 78/78。完整命令与证据见
+[docs/final-acceptance.md](docs/final-acceptance.md) 第 8 节，截图与录像见
+`docs/evidence/release-v1.0.0/`。
+
 ## 版本与变更
 
-用户可感知的变更记录在 [CHANGELOG.md](CHANGELOG.md)。v1.0.0 的版本记录已
-整理完成；Tag 与 Release 待项目负责人批准后创建，发布产物需在 Dopame OS
-客户机中重新验收。
+用户可感知的变更记录在 [CHANGELOG.md](CHANGELOG.md)。v1.0.0 是首个正式版本，
+已创建 Tag 并发布 Release；发布产物已在 Dopame OS 客户机中重新验收。
 
 ## AI 工具披露
 
