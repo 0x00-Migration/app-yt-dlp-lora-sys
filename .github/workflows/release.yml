@@ -78,5 +78,30 @@ jobs:
           TAG: ${{ inputs.tag || github.ref_name }}
           ASSET: ${{ steps.package.outputs.asset }}
         run: |
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --generate-notes
-          gh release upload "$TAG" "$ASSET" "${ASSET}.sha256" --clobber
+          set -euo pipefail
+
+          # Published assets are immutable: someone may already have downloaded
+          # and verified this file. A rerun for the same tag fails here instead
+          # of replacing it. Uploads below also run without --clobber.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qxF "$ASSET"; then
+              echo "::error::release $TAG already contains $ASSET; published assets are not replaced"
+              exit 1
+            fi
+          else
+            # Release notes come from the CHANGELOG section for this version, so
+            # the notes and the version record cannot drift apart.
+            version="${TAG#v}"
+            awk -v version="$version" '
+              $0 ~ "^## \\[" version "\\]" { found = 1; next }
+              found && (/^## \[/ || /^\[[^]]+\]:/) { exit }
+              found { print }
+            ' CHANGELOG.md > release-notes.md
+            if ! grep -q '[^[:space:]]' release-notes.md; then
+              echo "::error::CHANGELOG.md has no section for ${TAG}; add the release notes before publishing"
+              exit 1
+            fi
+            gh release create "$TAG" --title "$TAG" --notes-file release-notes.md
+          fi
+
+          gh release upload "$TAG" "$ASSET" "${ASSET}.sha256"

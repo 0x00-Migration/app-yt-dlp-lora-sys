@@ -22,7 +22,7 @@
 本项目保留上游下载引擎，不为平台差异重写网站解析器、下载引擎或音视频
 处理逻辑。目前没有上游补丁，因此没有 `patches/` 目录。
 
-## 迁移改动及原因
+## 改了什么
 
 | 改动 | 原因 |
 |---|---|
@@ -72,6 +72,15 @@ public/bin/{yt-dlp,ffmpeg,ffprobe}
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 平台已提供的 Bun/Node.js 与 `acde` 运行时不重复打包。
+
+## 服务
+
+本应用没有随包的常驻服务，也没有需要现场安装的服务、数据库或消息队列。
+
+- 后端：Dopame OS 运行时启动的 Bun 进程。`listen` 由运行时改写为 unix
+  socket，没有 TCP 端口；页面用同源 `fetch('/api/…')` 访问。
+- 外部程序：后端通过受控子进程调用随包 `yt-dlp`、`ffmpeg`、`ffprobe`，
+  不连接应用自有的服务端。
 
 ## 构建与运行
 
@@ -157,7 +166,7 @@ acdev dev
   参数校验、实时进度、取消与重启持久化均有实测结果。
 - 记录：[docs/final-acceptance.md](docs/final-acceptance.md)。
 
-## 新增功能
+## 新功能
 
 四项新增功能已完成差异审计并获批准，按 N03 → N02 → N04 → N01 实施。
 
