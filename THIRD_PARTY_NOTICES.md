@@ -48,6 +48,6 @@ pinned in `package.json`.
 
 ## Test media
 
-Files under `.acde/test-media/` are generated locally by the test harness
-from FFmpeg `lavfi` sources. They are not committed and are not part of a
-release package.
+Files in the test harness media directory (`$TMPDIR/ytdlp-vm-media` by
+default, or `VM_E2E_MEDIA_DIR`) are generated locally from FFmpeg `lavfi`
+sources. They are not committed and are not part of a release package.
