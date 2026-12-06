@@ -151,10 +151,10 @@ acdev dev
 验证状态：
 
 - 4 个 Action 在客户机内经官方会话路由（`acdev action --session vm`）实际调用
-  通过；请求由 `system-agent` 审批并写入审计，未使用调试接口、模拟分发或
-  审批绕过。
-- 三轮验收共 33 次 `app.operate` 分发，全部 `verdict=granted`；参数校验、
-  实时进度、取消与重启持久化均有实测结果。
+  通过；请求由 `system-agent` 按开发者模式规则自动批准并写入审计，未使用
+  调试接口、模拟分发或审批绕过。人工交互审批未验证。
+- 三轮验收共 33 次 `app.operate` 分发，全部 `verdict=granted by=rule rule=33`；
+  参数校验、实时进度、取消与重启持久化均有实测结果。
 - 记录：[docs/final-acceptance.md](docs/final-acceptance.md)。
 
 ## 新增功能

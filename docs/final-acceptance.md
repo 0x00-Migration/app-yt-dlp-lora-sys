@@ -75,8 +75,12 @@ BLOCKED。该结论只对调试接口成立，不代表客户机无法分发 Act
 
 ### 2.4 审批证据
 
+审批由客户机开发者模式的规则 33 自动授予，不是在对话框里由人点击批准。
+本次验收验证的是官方会话分发路径与开发者模式审批规则；人工交互审批
+（需要用户确认的场景）没有验证，也不在本记录结论范围内。
+
 验收窗口（2026-12-05 22:18–22:25）内共 33 次 `app.operate` 请求，全部
-`verdict=granted`，规则 `rule=33`（开发者模式自动批准）。示例：
+`verdict=granted by=rule rule=33`。示例：
 
 ```text
 12月 05 22:24:58 dopame acdes[46737]: ... the system agent is asked for "app.operate" {"app":"ytdlp","action":"inspect_media","risk_kind":"risky"} (operate-32)
@@ -137,7 +141,7 @@ BLOCKED。该结论只对调试接口成立，不代表客户机无法分发 Act
 |---|---|---|---|
 | 基础迁移：完整打包、独立运行、功能完整 | 20 | PASS | CI 产物安装后经系统入口启动；F01–F04 三轮全部通过 |
 | 总管操作：语义化界面 | 10 | PASS | 全部操作按角色与名称完成，无坐标定位 |
-| 总管调用：官方 Actions | 15 | PASS | 4 个 Action 覆盖 F01–F04；33 次分发全部经 system-agent 审批；参数校验、进度、取消、持久化均有实测 |
+| 总管调用：官方 Actions | 15 | PASS | 4 个 Action 覆盖 F01–F04；33 次分发全部经 system-agent 按开发者模式规则 33 自动批准；参数校验、进度、取消、持久化均有实测。人工交互审批未验证 |
 | 新增功能 N01–N04 | 20 | PASS | 每项 5 分，均在三轮内独立验证 |
 | 合计（本地自测） | 65 | — | 官方评分以主办方结果为准 |
 
@@ -157,7 +161,17 @@ BLOCKED。该结论只对调试接口成立，不代表客户机无法分发 Act
 | `guest-app-processes.txt` | 应用启动命令与运行进程（应用运行时、Bun 后端、system-agent、acdevd） |
 | `agent-audit.log` | system-agent 的 `app.operate` 请求与审批记录 |
 | `guest-run.mp4` | 客户机桌面全程录像（492 秒，3,910,435 字节） |
-| `run1-*.png` … `run3-*.png` | 每轮 20 张关键界面截图：F01、F02、F04×3、Actions×4、N01×3、N02×2、N03×2、N04、online、重启 |
+| `run1-*.png` … `run3-*.png` | 每轮 19 张关键界面截图（共 57 张）：F01、F02、F04×3、Actions×4、N01×3、N02×2、N03×2、N04、online、重启 |
+
+截图去重说明：三轮里有两组截图的 SHA-256 相同，均为同一轮内的字节一致，
+不是跨轮复用文件。
+
+- `run*-actions-inspect.png` 与 `run*-actions-video.png`：Actions 在后台执行，
+  不刷新应用窗口；两张截图记录的是同一窗口状态。Action 的实际结果以
+  `summary-run*.json` 与 `agent-audit.log` 为准。
+- `run*-n03-changed.png` 与 `run*-n03-missing.png`：校验状态行位于窗口可视
+  区域下方，截图未包含该行；`Changed` 与 `File missing` 的判定来自 DOM 文本，
+  记录在 `summary-run*.json` 的 N03 结果中。
 
 GitHub Actions artifact 保留 30 天。过期后可按 run 47521918243 从同一提交
 重新构建，并用 `package.sha256` 校验产物一致。
