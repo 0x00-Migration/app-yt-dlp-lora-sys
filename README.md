@@ -6,7 +6,8 @@
 
 > 状态：四项核心功能、总管操作/调用与四项新增功能均已实现。最终验收对象为
 > `de5e899` 的 CI 产物，在 Dopame OS 客户机中通过系统应用入口启动，连续三轮
-> 通过 78/78 项检查。见 [docs/final-acceptance.md](docs/final-acceptance.md)。
+> 通过 78/78 项检查。封版版本 v1.0.0 对应的最终 main 构建产物与验收包内容
+> 一致（13 个文件哈希相同）。见 [docs/final-acceptance.md](docs/final-acceptance.md)。
 
 ## 原项目
 
